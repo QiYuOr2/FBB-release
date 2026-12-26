@@ -34,7 +34,7 @@ export interface ChannelRow {
   badge: string;
   capture: string;
   input: string;
-  autoRestart: string;
+  oneClickLaunch: string;
   bestFor: string;
 }
 
@@ -170,28 +170,28 @@ export const WORKFLOW_STAGES: WorkflowStage[] = [
   {
     id: 'loop',
     index: '04',
-    title: '连续周回与清自由本',
-    summary: '自动吃苹果、满羁绊停止、卡死自动重启，支持一口气清理未首通自由本。',
+    title: '连续周回、清自由本与自动变还',
+    summary: '自动吃苹果、满羁绊停止、从者满自动变还经验值卡与卡死留证提醒，支持清理未首通自由本与幕间物语。',
     turnLabel: '自动周回中',
     actions: [
       {
         step: 'AP',
-        actor: '体力补充',
-        effect: '按金 / 银 / 蓝 / 铜优先级自动吃苹果',
-        tag: '自动吃果',
+        actor: '体力与仓库',
+        effect: '按金/银/蓝/铜吃苹果，从者满自动变还指定星级狗粮续刷',
+        tag: '自动续刷',
         tone: 'gold',
       },
       {
         step: 'MAP',
-        actor: '清自由本',
-        effect: '适配普通 2D、奏四竖高与 2.7 分层地图',
+        actor: '自由本 / 幕间',
+        effect: '适配普通 2D、奏四竖高、2.7 分层地图与幕间物语清理',
         tag: '扫图',
         tone: 'q',
       },
       {
         step: 'SAFE',
         actor: '防封与看门狗',
-        effect: '随机点击偏移与延时，卡死超时自动恢复',
+        effect: '随机点击偏移与延时，卡死超时截图留证并推送提醒',
         tag: '稳定',
         tone: 'a',
       },
@@ -206,7 +206,7 @@ export const CAPABILITIES: CapabilityItem[] = [
     title: '账号抓包与编队管理',
     lead: '',
     bullets: [
-      '一键抓包导入账号 Box，同步从者、礼装与游戏内编队',
+      '一键抓包导入账号 Box，同步从者、礼装、游戏编队与终章柱子战战报',
       '内置 Chaldea 编队库，支持可抄作业筛选与一键建方案',
       '从者与礼装支持俗名检索、多维筛选及全槽位冠位三礼装',
       '助战支持灵衣识别与任意牵绊礼装，兼容 BBchannel 导入',
@@ -230,10 +230,10 @@ export const CAPABILITIES: CapabilityItem[] = [
     title: '任务编排与实用工具',
     lead: '',
     bullets: [
-      '多步骤线性编排，启动、选关、刷本、合果与收尾自由组合',
-      '主界面自动选关，覆盖每日任务、冠位战、常驻本与活动图',
-      '内置从者自动升级，支持自动喂狗粮、灵基再临与圣杯转临',
-      '支持清未首通自由本、剧情池免费抽与结束后关闭模拟器',
+      '多步骤线性编排，运行中支持编辑其他任务流（仅锁定执行中的流程）',
+      '主界面自动选关，覆盖每日任务、冠位战、常驻本、幕间物语与活动图',
+      '内置从者自动升级与技能自动升级，支持自动灵基再临与圣杯转临',
+      '支持清未首通自由本、合成青铜果实、剧情池免费抽与收尾关模拟器',
     ],
   },
   {
@@ -242,10 +242,10 @@ export const CAPABILITIES: CapabilityItem[] = [
     title: '稳定挂机与桌面体验',
     lead: '',
     bullets: [
-      '防封随机偏移、断线重连与弹窗处理，支持自定义时长上限',
-      '支持满羁绊按位跳过停止、仓库满上限提醒与远程消息推送',
+      '防封随机偏移、断线重连、从者满自动变还狗粮（★1–★5 多选）',
+      '支持满羁绊按位跳过停止、看门狗卡死截图留证与远程消息提醒',
       '置顶紧凑小窗模式，一屏查看场次进度并支持原位连接启停',
-      '四套深浅主题与效率统计面板，支持后台轻量增量自动更新',
+      '四套深浅主题、效率统计与高频日志筛选，支持轻量增量自动更新',
     ],
   },
 ];
@@ -256,31 +256,31 @@ export const CHANNELS: ChannelRow[] = [
     badge: '推荐',
     capture: 'nemu IPC 直抓',
     input: 'nemu 原生输入',
-    autoRestart: '支持',
-    bestFor: 'MuMu 模拟器长时间挂机，兼顾高速与卡死重启',
+    oneClickLaunch: '支持（自动检测启动状态）',
+    bestFor: 'MuMu 模拟器长时间挂机，高速截屏与原生触控',
   },
   {
     name: '雷电高速接口',
     badge: '低延迟',
     capture: 'ldopengl64 直抓',
     input: 'Win32 窗口消息',
-    autoRestart: '不支持',
+    oneClickLaunch: '支持（自动检测启动状态）',
     bestFor: '雷电模拟器日常高速周回，自动识别多开实例',
   },
   {
     name: 'ADB 方式',
     badge: '通用',
-    capture: 'adb screencap',
+    capture: '5037 帧缓冲 / screencap',
     input: 'adb shell input',
-    autoRestart: '支持',
-    bestFor: '自定义端口、其他模拟器或需要通用重启的环境',
+    oneClickLaunch: '支持打开游戏（需已开机）',
+    bestFor: '自定义端口、其他模拟器或通用 Android 设备',
   },
   {
     name: 'Win32 窗口',
     badge: '兜底',
     capture: 'BitBlt / PrintWindow',
     input: 'SendMessage 输入',
-    autoRestart: '不支持',
+    oneClickLaunch: '仅连接已打开窗口',
     bestFor: '不依赖模拟器专用接口的普通 Windows 窗口',
   },
 ];
@@ -306,9 +306,9 @@ export const FAQS: FaqItem[] = [
   },
   {
     index: '04',
-    question: '客户端怎么更新？',
+    question: '客户端怎么更新？版本号怎么看？',
     answer:
-      '在「设置 → 关于 FBB」点「检查更新」就能原地升级，相邻版本会走大约 400-650 KB 的增量包，不用每次重新下完整安装包。',
+      '版本号采用日期格式 vYY.MMDD.R（如 v26.1226.1 表示 2026 年 12 月 26 日第 1 版，破坏性变更会在更新日志中说明）。在「设置 → 关于 FBB」点「检查更新」即可原地升级，相邻版本仅下载约 500–750 KB 的增量包，不用每次重下完整安装包。',
   },
   {
     index: '05',

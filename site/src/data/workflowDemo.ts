@@ -12,7 +12,7 @@ export type WorkflowStepKind =
 
 export type WorkflowCategory = '前置' | '核心' | '收尾';
 export type ErrorPolicy = 'stop' | 'continue';
-export type QuestMode = 'daily' | 'grand_duel' | 'free_quest' | 'custom_image';
+export type QuestMode = 'daily' | 'grand_duel' | 'free_quest' | 'interlude' | 'custom_image';
 export type PowerActionType = 'sleep' | 'shutdown';
 
 export interface StepMeta {
@@ -80,6 +80,7 @@ export const QUEST_MODES: { id: QuestMode; label: string }[] = [
   { id: 'daily', label: '每日任务' },
   { id: 'grand_duel', label: '冠位戴冠战' },
   { id: 'free_quest', label: '常驻 Free 本' },
+  { id: 'interlude', label: '幕间物语' },
   { id: 'custom_image', label: '自定义小图' },
 ];
 
@@ -340,6 +341,9 @@ export function formatNavigateQuestSummary(p: StepParams): string {
     const sp = w?.spots.find((s) => s.id === p.spotId);
     if (w && sp) return `常驻 Free 本 · ${w.label} · ${sp.name}`;
     return '常驻 Free 本 · 未选择地点';
+  }
+  if (mode === 'interlude') {
+    return '幕间物语 · 迦勒底之门';
   }
   if (mode === 'custom_image') {
     const path = (p.customQuestImagePath || '').trim();

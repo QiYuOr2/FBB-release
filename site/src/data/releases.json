@@ -1,451 +1,456 @@
 [
   {
-    "tag": "v0.8.0",
-    "date": "2026-12-16",
+    "tag": "v26.1226.1",
+    "date": "2026-12-26",
     "series": "v0.3",
-    "headline": "新增纯 Go 账号抓包导入与 Box 数据联动功能",
-    "installerName": "bb-setup-0.8.0-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.8.0/bb-setup-0.8.0-amd64.exe",
-    "installerSizeMB": "14.5 MB",
-    "hasDelta": true,
-    "highlights": [
-      "模拟器一键安装证书与只读抓包：在「设置 → 数据源 → 账号抓包导入」支持自动检测模拟器 ADB，以纯 Go 计算 Android subject_hash_old 并通过内存 tmpfs（兼容 Android 7–13 及 Android 14+ Conscrypt APEX 命名空间）一键加载本地自签根证书，无需修改系统盘或重启模拟器；抓包期间通过 adb reverse 自动挂载并还原本地只读代理，仅对 FGO 游戏服域名做选择性旁路解析（其余域名透明透传），绝不修改通信或保存任何登录凭据。",
-      "离线文件导入与 Chaldea 导出：同步支持导入外部抓包保存的 ac.php / JSON 响应体，解析已拥有从者（含灵基阶段与宝具/技能练度）、概念礼装（含第二保管室与满破统计）、御主礼装、游戏内现有编队（userDeck）与体力果实库存至本地脱敏 box.json，并支持一键导出解码 JSON 供 Chaldea 导入。",
-      "Chaldea 编队库「仅可抄作业」筛选与智能借位：导入 Box 后支持在 Chaldea 编队库一键过滤可抄作业（附抓包时间与非实时更新提示），综合校验从者拥有数量与会放宝具从者的宝具等级（不放宝具的纯拐不误拦），直观标出缺卡、宝具不足与礼装/满破差异；若仅缺单一从者或仅缺一名高宝打手且原助战位已持有，应用编队时自动改设该位为助战位。同时将筛选栏重构为「互斥排序分段器 + 竖分割线 + 独立多选复选框」，区分单选与多选交互语义。",
-      "游戏内编队一键导入与灵基阶段优先识图：同步到游戏内队伍后，出战编队右上角新增「游戏编队」入口，支持一键导入现有队伍与御主礼装；自动编队与进本前验队优先按抓包记录的灵基阶段匹配从者立绘（未命中时自动回退其余阶段与灵衣兜底），从者/礼装抽屉同步支持「仅已拥有」快速筛选。"
-    ]
-  },
-  {
-    "tag": "v0.7.3",
-    "date": "2026-12-15",
-    "series": "v0.3",
-    "headline": "优化顶栏运行态 UI/UX，彻底消除停止按钮嵌套徽章与状态切换抖动",
-    "installerName": "bb-setup-0.7.3-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.7.3/bb-setup-0.7.3-amd64.exe",
-    "installerSizeMB": "14.2 MB",
-    "hasDelta": true,
-    "highlights": [
-      "右侧运行按钮收口为纯粹的红色「停止」单按钮，运行进度迁移至顶栏左上角状态槽，通过圆环进度条 + 简洁阶段文案（任务流步骤与场次以 · 分隔，悬停 Tooltip 完整保留设备连接状态与后台素材信息，点击快捷跳转至任务编排或运行日志）呈现，适配全部三套主题浅/深色板。",
-      "顶栏左右两侧改为等权 flex 槽位，确保状态文案或按钮宽度变化时中央 5 个导航标签始终绝对居中且零横向位移；将 status / runStage 订阅下沉至左右局部动态区，避免运行阶段刷新触发整条顶栏重建。",
-      "规范顶栏左侧状态槽优先级：除任务流启动前同步预拉选关素材外，运行中锁定展示任务进度，不再被后台异步素材预热/完成提示闪烁抢占；任务停止后若有素材异常则自动显露重试入口，否则平滑恢复设备连接态。"
-    ]
-  },
-  {
-    "tag": "v0.7.2",
-    "date": "2026-12-15",
-    "series": "v0.3",
-    "headline": "修复使用非好友助战结算弹出「是否向提供支援的玩家发送好友申请?」界面时误判为助战列表并卡住的问题：将 friend_apply.",
-    "installerName": "bb-setup-0.7.2-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.7.2/bb-setup-0.7.2-amd64.exe",
-    "installerSizeMB": "14.2 MB",
-    "hasDelta": true,
-    "highlights": [
-      "修复使用非好友助战结算弹出「是否向提供支援的玩家发送好友申请?」界面时误判为助战列表并卡住的问题：将 friend_apply.png（「结束」）识别提前至 assist_exists.png 之前，校准「结束」与「申请好友」点击区域，并在开启自动加好友时点击「申请好友」后继续点击「结束」顺利衔接「是否连续进行同一关卡？」弹窗。",
-      "修复从选关进入冠位助战页淡入过渡期吞掉首次排序点击导致未启用「见常规助战提前刷新」的问题：收紧右上角排序按钮点击区并增加最多 3 次自动补点重试，同时微调 1080p 排序弹窗与常规助战行识图容差。",
-      "统一设备连接页底栏样式，右侧接入版本号与快捷更新提示（对齐自动战斗页底栏交互）。"
-    ]
-  },
-  {
-    "tag": "v0.7.1",
-    "date": "2026-12-15",
-    "series": "v0.3",
-    "headline": "修复助战列表更新触发冷却提示弹窗（「无法连续进行操作」）时未自动关闭并卡住的问题：在刷新轮询与阶段等待中自动识别并点击关闭居中提",
-    "installerName": "bb-setup-0.7.1-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.7.1/bb-setup-0.7.1-amd64.exe",
-    "installerSizeMB": "14.2 MB",
-    "hasDelta": true,
-    "highlights": [
-      "修复助战列表更新触发冷却提示弹窗（「无法连续进行操作」）时未自动关闭并卡住的问题：在刷新轮询与阶段等待中自动识别并点击关闭居中提示弹窗，等待冷却间隔后自动重试；同时调整 DetectFrame 优先级，确保维护/强更/挑战道具不足弹窗优先于通用关闭弹窗判定。",
-      "修复长助战列表每次固定下滑 6 次、未滑到底部即提前刷新的问题：将默认下滑安全上限提高至 30 次，交由右侧滚动条触底检测与画面无变化判定动态停滑。",
-      "优化冠位助战筛选与扫描效率：冠位助战行级匹配新增三礼装槽位校验（优先匹配 3 槽顶部「概念礼装」标识并回退校验 3 槽布局几何特征），即使未指定具体礼装也不会误选常规 1 槽助战。",
-      "冠位助战首次进入助战页时自动检查「设定选择顺序」弹窗，确保排序为「等级顺序 + 不优先显示 + 降序」使全部冠位助战置顶；排序就绪后一旦当前页扫描到常规助战即刻提前刷新列表，避免无效翻页。"
-    ]
-  },
-  {
-    "tag": "v0.7.0",
-    "date": "2026-12-14",
-    "series": "v0.3",
-    "headline": "新增零 OCR 全自动选关导航与「前往指定副本」任务编排步骤（#98、#99、#100、#101、#102）",
-    "installerName": "bb-setup-0.7.0-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.7.0/bb-setup-0.7.0-amd64.exe",
-    "installerSizeMB": "14.2 MB",
-    "hasDelta": true,
-    "highlights": [
-      "Alpha 掩码灰度 NCC 与常驻关卡离线目录（#98）：在 internal/vision 新增 MatchMasked / MatchMaskedGray（AtlasAssetScale = 1.875），支持带透明通道的 Atlas 章节横幅与地图节点精准匹配；在 internal/catalog 内嵌国服常驻主线章节、地点与 Free 本离线目录 quests_cn.json（覆盖第 1 部、1.5 部、2 部含 LB7 分层标记及奏章Ⅰ–Ⅳ，共 27 个章节）。",
-      "任意界面安全回退主界面与选关锚点（#99）：内嵌 36 张选关公共模板（顶栏返回/关闭/管理室/通知、弹窗按钮、迦勒底之门与每日任务/冠位戴冠战入口及难度/职阶锚点），新增 EnsureLobby 状态机自动处理关闭/返回/确认弹窗，安全回到主界面且不误点战斗菜单或撤退按钮。",
-      "每日任务（防插队）与冠位戴冠战全自动导航（#100）：在 internal/flow 实现通用列表置顶 + 半屏滚动 + DetectNavListShift 触底判停引擎；进入迦勒底之门后通过滚动锚点匹配「每日任务」，绕过金方块开放副本、纪念关卡等动态插队条目，并支持搜集种火 / 修炼场 / 打开宝物库之门 × 5 档难度行级匹配；冠位戴冠战支持全 9 职阶（含魔术师、额外职阶Ⅰ/Ⅱ）× 全 7 档钻研难度（I · 100 ～ VII · 100★★★）全量 argmax 匹配、最短方向轮盘切换（精准点击上下双箭头并在无响应时自动回退为避开箭头区的上下滑动）、慢速切换过渡动画等待与「是否挑战该关卡？→ 任务开始」弹窗确认。",
-      "常驻章节 Free 本导航与自定义入口小图（#101）：按 Atlas banner 在主界面列表定位目标章节，进入大地图后扫描并经 spot.image（1.875× 掩码匹配）核验地点，识别中/英 自由关卡 / Free Quest 卡片直达助战选择页；同时支持用户配置本地 1920×1080 截取的自定义 PNG 入口小图以适配限时活动周回本。"
-    ]
-  },
-  {
-    "tag": "v0.6.0",
-    "date": "2026-12-14",
-    "series": "v0.3",
-    "headline": "新增线性多步骤「任务编排」与全局下拉浮层视觉升级（#96）",
-    "installerName": "bb-setup-0.6.0-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.6.0/bb-setup-0.6.0-amd64.exe",
-    "installerSizeMB": "13.1 MB",
-    "hasDelta": true,
-    "highlights": [
-      "新增 internal/workflow 线性编排引擎与 workflows.json 持久化存储，支持连接并启动游戏、合成青铜果实、剧情池免费召唤、关闭游戏、关闭模拟器与系统休眠 / 关机等步骤自由组合、启停开关、单步试运行与失败策略配置。",
-      "新增「任务编排」双栏工作区：左侧任务流列表支持新建（回车创建并自动收起）、重命名、复制、删除确认与整行点击切换；右侧支持原生拖拽排序（含原位虚线骨架占位）、全行点击展开内联参数托盘、添加步骤分组菜单（自动刷本 / 自动编队暂置灰并附开发中提示）与错峰出场切换动效，同步在设备连接页接入相同通道切换与参数行错峰动效。",
-      "顶栏「开始」右侧下拉菜单收口为任务编排快捷运行列表与 kubai-icons 管理跳转入口；全站下拉菜单与浮层统一采用 4 层极淡扩散投影（1/3/6/12px，5% 透明）加细描边表面样式。",
-      "修复远程通知 Windows 系统代理读取、精简 Bark 推送正文并在非战斗流程中省略无关战斗信息（#92）。"
-    ]
-  },
-  {
-    "tag": "v0.5.6",
-    "date": "2026-12-14",
-    "series": "v0.3",
-    "headline": "修复冷启动风暴罐到达上限弹窗未关闭且误判完成导致关闭模拟器的问题（#90）",
-    "installerName": "bb-setup-0.5.6-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.5.6/bb-setup-0.5.6-amd64.exe",
-    "installerSizeMB": "13.0 MB",
-    "hasDelta": true,
-    "highlights": [
-      "放宽居中弹窗「关闭」按钮纵向识图范围，并在检测主界面「菜单」时校验亮度，彻底拦住半透明黑幕压暗状态下的底层「菜单」误判。",
-      "将冷启动稳定命中「菜单」的连续帧数提高到 4 帧；合成青铜果实与剧情池免费召唤在入口等待阶段补充关闭延迟弹窗，若仍被弹窗遮挡则显式报错中止，不再静默跳过并误关模拟器。",
-      "新增定期自动检查更新开关、底栏快捷更新提示并将「令咒复活」迁入设置页（#91）：设置页「关于 BB」新增「自动检查更新」持久化开关（默认开启，启动 10 秒后首次检查，此后每 2 小时静默检查一次），发现新版本时自动同步「关于 BB」与顶栏状态。",
-      "原战斗页底栏右下角「令咒复活」开关移至设置页「刷本行为」；底栏右下角平时静默显示版本号，发现新版本后可点击原地下载并展示进度，安装完成后由用户手动点击重启生效。"
-    ]
-  },
-  {
-    "tag": "v0.5.5",
-    "date": "2026-12-13",
-    "series": "v0.3",
-    "headline": "新增自动关闭模拟器功能与顶栏日常下拉菜单单步快捷执行（#89）",
-    "installerName": "bb-setup-0.5.5-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.5.5/bb-setup-0.5.5-amd64.exe",
-    "installerSizeMB": "13.0 MB",
-    "hasDelta": true,
-    "highlights": [
-      "支持在雷电（释放 ldopengl64.dll 后调用 ldconsole.exe quit）与 MuMu（断开 IPC 后调用 MuMuManager.exe shutdown_player）通道自动关闭模拟器实例；设置页「结束后自动动作」新增「关模拟器」选项，顶栏「开始」日常下拉菜单新增第 4 项「关闭模拟器」（固定位于最后一步执行）。",
-      "顶栏「开始」日常下拉菜单每行右侧新增微弱常驻 ▶ 单步快捷执行按钮，点击可立即收起菜单并单独运行该项，不改动已保存的「一键执行」多选配置。"
-    ]
-  },
-  {
-    "tag": "v0.5.4",
-    "date": "2026-12-13",
-    "series": "v0.3",
-    "headline": "优化无窗口遮罩的下拉次级菜单交互：展开后不再阻断顶栏窗口拖拽，拖拽窗口时自动收起对应菜单（保留带深色遮罩的模态弹窗拦截行为）",
-    "installerName": "bb-setup-0.5.4-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.5.4/bb-setup-0.5.4-amd64.exe",
-    "installerSizeMB": "13.0 MB",
-    "hasDelta": true,
-    "highlights": [
-      "优化无窗口遮罩的下拉次级菜单交互：展开后不再阻断顶栏窗口拖拽，拖拽窗口时自动收起对应菜单（保留带深色遮罩的模态弹窗拦截行为）。"
-    ]
-  },
-  {
-    "tag": "v0.5.3",
-    "date": "2026-12-13",
-    "series": "v0.3",
-    "headline": "修复重启应用后顶栏「开始」下拉日常多选框未恢复上次持久化勾选状态的问题（#87）",
-    "installerName": "bb-setup-0.5.3-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.5.3/bb-setup-0.5.3-amd64.exe",
-    "installerSizeMB": "13.0 MB",
-    "hasDelta": true,
-    "highlights": [
-      "修复重启应用后顶栏「开始」下拉日常多选框未恢复上次持久化勾选状态的问题（#87）。"
-    ]
-  },
-  {
-    "tag": "v0.5.2",
-    "date": "2026-12-13",
-    "series": "v0.3",
-    "headline": "新增顶栏「开始」下拉日常一键流程多选菜单与限时剧情池每日免费一抽（#85）",
-    "installerName": "bb-setup-0.5.2-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.5.2/bb-setup-0.5.2-amd64.exe",
-    "installerSizeMB": "13.0 MB",
-    "hasDelta": true,
-    "highlights": [
-      "将顶栏「开始」右侧下拉菜单升级为多选列表 +「一键执行」按钮，支持自由勾选「连接并启动游戏」「合成青铜果实」「剧情池免费召唤」并持久化保存，按安全顺序依次执行（免费召唤固定在最后一步）。",
-      "新增限时剧情池每日免费 1 抽自动流程与内置模板：展开主界面「菜单」识别「剧情召唤 每日1次免费」绿色气泡（无气泡直接收起菜单跳过），点击气泡直达剧情池后依次严格校验「免费召唤 1次」与确认弹窗文案及「决定」按钮（零误耗圣晶石/呼符风险），确认后轻点跳过动画并停留在结果页。",
-      "基于 mygo 原生 ui.CheckboxBase 封装通用主题自适应多选框组件 widgets.Checkbox，适配三套深浅主题。"
-    ]
-  },
-  {
-    "tag": "v0.5.1",
-    "date": "2026-12-13",
-    "series": "v0.3",
-    "headline": "优化一键启动游戏流程，连通设备后自动跳过冷启动过场与弹窗直达主界面（#84）",
-    "installerName": "bb-setup-0.5.1-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.5.1/bb-setup-0.5.1-amd64.exe",
-    "installerSizeMB": "12.9 MB",
-    "hasDelta": true,
-    "highlights": [
-      "新增冷启动专用内置模板与独立识图路径（不影响刷本阶段 CPU 开销），按优先级自动处理开屏「请点击游戏界面」、可选「播放影片」弹窗（「不收看」）、标题页（通过静态不闪烁的「清除缓存」/「区服选择」锚点判定，绕开闪烁的「点击屏幕」）、全屏「游戏公告」与「游玩指引」右上角关闭按钮、以及各类连续/活动登录奖励、友情点数与风暴罐上限提示弹窗。",
-      "需连续 3 帧无遮罩命中主界面右下角「菜单」才判定稳定进入，避免连续弹窗切换间隙提前退出；遇到维护公告、强制更新或连续断线重连超限时立即停止并保留已连接设备会话，方便用户直接接管。"
-    ]
-  },
-  {
-    "tag": "v0.5.0",
-    "date": "2026-12-12",
-    "series": "v0.3",
-    "headline": "全量代码梳理与性能优化（#82）",
-    "installerName": "bb-setup-0.5.0-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.5.0/bb-setup-0.5.0-amd64.exe",
-    "installerSizeMB": "12.7 MB",
-    "hasDelta": true,
-    "highlights": [
-      "优化界面响应与启动速度：将内置图片资源改为按需懒加载；重构方案脏状态比较为纯字段比对，消除每次界面重绘时的重复 JSON 编解码；隔离运行日志刷新信号与全局界面重绘，并为日志列表补齐稳定行 ID，刷本高频写日志时不再触发顶栏/战斗页重建或冗余落盘。",
-      "优化视觉识别与刷本轮询开销：缓存模板预处理统计与多尺度降采样金字塔，新增同 ROI 复用积分图的批量数字匹配 MatchBest；补齐高频像素直读与单帧灰度缓存复用，优化 DetectFrame 提前返回路径；统一 WaitStage 与蓝苹果流程的剩余轮询耗时扣除，未配置诊断目录时跳过热路径 1080p JPEG 编码；为图鉴远程图片缓存增加有界内存缓存与并发去重，并预计算检索归一化索引。",
-      "优化设备截图与本地存储：Win32 截图改为原地 BGRA 转 RGBA 减少单帧内存分配；拆分本地存储的日志锁与配置锁，日志超限滚动改用固定容量环形缓冲，诊断包导出对已压缩图片改用 zip.Store。",
-      "清理历史冗余与潜在缺陷：删除零引用死代码与废弃早期原型，收口卡死恢复入口与渲染态信号写入，按页面与职责拆分超大文件；修复自定义后台任务 StartCustom 缺少 defer cancel()、清自由本完成态徽标状态字不一致及 Windows go vet 指针警告。"
-    ]
-  },
-  {
-    "tag": "v0.4.9",
-    "date": "2026-12-12",
-    "series": "v0.3",
-    "headline": "新增任务结束 / 异常 / 满羁绊远程通知推送功能（#65）",
-    "installerName": "bb-setup-0.4.9-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.4.9/bb-setup-0.4.9-amd64.exe",
-    "installerSizeMB": "12.7 MB",
-    "hasDelta": true,
-    "highlights": [
-      "纯 Go 标准库实现远程通知模块，支持通用 Webhook（自定义 {{title}} / {{body}} JSON 模板）以及 Server酱、Bark、PushPlus、飞书、钉钉、Discord 6 种常见渠道预设，发送带方案名、完成场次、停止原因与最近关键日志的纯文本摘要，内置 10 秒超时异步发送且不阻塞主界面。",
-      "在设置页「刷本行为」新增单行「远程通知」入口与居中配置弹窗，支持主开关、渠道预设切换、Webhook URL / Token 掩码显示切换、4 类事件（正常完成 / 满羁绊停止 / 异常停机 / 吃苹果或体力耗尽）按需订阅，以及发送测试通知与实时状态反馈。",
-      "严格隔离敏感凭据：Webhook URL 与 Token 仅保存于本地 settings.json，绝不写入运行日志、方案导出快照或脱敏诊断包 ZIP，并在发送失败错误回显前自动脱敏。",
-      "优化设置页与顶栏操作布局：将「合青铜果实」手动触发入口从设置页移除并整合至顶栏「开始」组合按钮右侧下拉菜单（支持平滑展开与收起动效，运行中保持普通红色「停止」按钮），设置页「刷本行为」全面统一为单行单控件布局。"
-    ]
-  },
-  {
-    "tag": "v0.4.8",
-    "date": "2026-12-12",
-    "series": "v0.3",
-    "headline": "新增指令卡暴击率识别与同从者 EX 连携聚类（#62）",
-    "installerName": "bb-setup-0.4.8-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.4.8/bb-setup-0.4.8-amd64.exe",
-    "installerSizeMB": "12.7 MB",
-    "hasDelta": true,
-    "highlights": [
-      "基于低饱和度前景掩码与内置数字模板实现 0%–100% 指令卡暴击率实时识别，并以无模板纯 Go 灰度 ZNCC 聚类识别同从者卡面，支持单从者 EX 连携判定。",
-      "重构指令卡出卡策略引擎与配置界面（#62）：新增有序策略组合评分引擎，严格按用户点击顺位依次评估「自定义卡序」「三纯色连携」「三色连携」「单从者 EX」「暴击率 ≥ 70%」「高暴击率优先」，并结合 B / A / Q 色卡优先级完成并列破局与兜底出卡。",
-      "重构出卡策略弹窗为「出卡规则 / 自定义卡序」双页签布局，决策优先级与色卡优先级统一采用左至右顺位追加与过渡动效，支持在策略中自由调整「自定义卡序」位次或将其关闭隐藏。",
-      "优化外层「默认出卡」与「本回合出卡」预览排版（策略优先展示、支持策略项不截断自动折行，色卡优先级置后或置于下方），并修复清空自定义卡序后重启应用被重新塞入默认 3 张卡的问题。"
-    ]
-  },
-  {
-    "tag": "v0.4.7",
-    "date": "2026-12-11",
-    "series": "v0.3",
-    "headline": "优化设备连接页操作按钮并新增一键启动模拟器与游戏功能",
-    "installerName": "bb-setup-0.4.7-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.4.7/bb-setup-0.4.7-amd64.exe",
-    "installerSizeMB": "12.7 MB",
-    "hasDelta": true,
-    "highlights": [
-      "将「连接 / 切换并连接」升级为组合按钮，右侧下拉菜单收纳「检测连接」与按通道适配的启动项（雷电与 MuMu 12 支持「启动模拟器并打开游戏」，ADB 通道支持「打开游戏并连接」，Win32 仅保留「检测连接」），已连接时的「断开连接」与启动中的禁用态「正在启动」保持普通按钮样式。",
-      "新增雷电（ldconsole.exe）与 MuMu 12（MuMuManager.exe）冷启动检测、等待 Android 就绪、拉起目标游戏包名并自动建立连接的完整流程，并为雷电通道补充「FGO 游戏包名」配置项。"
-    ]
-  },
-  {
-    "tag": "v0.4.6",
-    "date": "2026-12-10",
-    "series": "v0.3",
-    "headline": "优化交互动效与选中态视觉区分",
-    "installerName": "bb-setup-0.4.6-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.4.6/bb-setup-0.4.6-amd64.exe",
-    "installerSizeMB": "12.7 MB",
-    "hasDelta": true,
-    "highlights": [
-      "自动战斗页「目标次数」新增等宽字体逐位垂直滚轮过渡与轻微上下渐隐遮罩（未变化数位保持原地静止），并保留点击数字框直接键入数字的能力。",
-      "设置页「色彩模式」「结束后自动动作」「Chaldea 编队源」三处分段选择器升级为高对比度主题主色实底选中态，并新增水平滑动过渡动效。"
-    ]
-  },
-  {
-    "tag": "v0.4.5",
-    "date": "2026-12-10",
-    "series": "v0.3",
-    "headline": "优化设置页「关于 BB」与「数据源」界面布局和发版说明展示",
-    "installerName": "bb-setup-0.4.5-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.4.5/bb-setup-0.4.5-amd64.exe",
+    "headline": "版本号规范切换为日期版本（YY.MMDD.R）",
+    "installerName": "fbb-setup-26.1226.1-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v26.1226.1/fbb-setup-26.1226.1-amd64.exe",
     "installerSizeMB": "12.6 MB",
     "hasDelta": true,
     "highlights": [
-      "固定「关于 BB」底部免责声明，长发版信息不再将其挤出裁切。",
-      "使用 mygo/ui/markdown 渲染更新发版说明（支持点击外链跳转与多主题配色），长内容支持在区域内上下滚动并叠加与运行日志同款的上下渐变透明遮罩。",
-      "将「发布地址」与「作者主页」精简替换为「官网」（https://bb.qiyuor2.me/），外链改用前置 kubai-icons link-2 图标。",
-      "将数据源分区的「清缓存」按钮移至「数据源」标题行右侧，与标题两端对齐。"
+      "自本版本起采用「年(YY).月日(MMDD).当日发布序号(R)」格式（如 v26.1226.1），兼容现有客户端自动更新比较与 Windows 安装包版本字段；后续若有破坏性更新将在更新日志中明确说明，不再通过主版本号区分。",
+      "移除「卡死自动重启游戏」，保留卡死留证与异常提醒：移除设置页「卡死时允许自动重启游戏」开关及设备页「可重启 / 不可重启」标签与底栏旧文案；看门狗超时卡死时统一截图/诊断留证、停止任务并发送系统与 Webhook 提醒。",
+      "优化任务编排、运行日志与设备连接交互：任务流支持在自动刷本、自动升级或其他任务流运行期间自由新建、复制、编辑与保存，仅对正在执行的那条任务流加锁禁止编辑（列表与标题栏显示锁定状态）。",
+      "运行日志筛选标签按实际高频频次重排（标题栏常驻「全部 / 操作 / 识图 / 策略 / 设备 / 任务」，其余按频次收入溢出胶囊并补齐「导航 / 升级 / 技能」）。"
     ]
   },
   {
-    "tag": "v0.4.4",
-    "date": "2026-12-10",
+    "tag": "v1.5.3",
+    "date": "2026-12-26",
     "series": "v0.3",
-    "headline": "优化刷本方案隔离、锁定图标与兜底出卡策略",
-    "installerName": "bb-setup-0.4.4-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.4.4/bb-setup-0.4.4-amd64.exe",
+    "headline": "修复助战列表首行已可匹配却仍误触发下滑的问题",
+    "installerName": "fbb-setup-1.5.3-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.5.3/fbb-setup-1.5.3-amd64.exe",
+    "installerSizeMB": "12.6 MB",
+    "hasDelta": true,
+    "highlights": [
+      "DetectFrame 新增 AssistExists 信号区分「仅顶栏列表更新按钮已淡入」与「助战卡片行已渲染」，并在助战阶段同步检测「通信中」（connecting.png），防止刷新或切页通信未结束时提前扫描旧列表。",
+      "在 WaitStage 首次进入助战页，以及切职阶、冠位排序、列表更新或关闭弹窗后，等待助战行渲染出现且连续两帧列表区静止稳定后再执行首屏匹配与滚动条触底判断，消除入场淡入/滑入中途漏检首行导致的无谓下滑与误判触底刷新。"
+    ]
+  },
+  {
+    "tag": "v1.5.2",
+    "date": "2026-12-26",
+    "series": "v0.3",
+    "headline": "修复灵基变还少卡批次误触发防误卖中止",
+    "installerName": "fbb-setup-1.5.2-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.5.2/fbb-setup-1.5.2-amd64.exe",
+    "installerSizeMB": "12.6 MB",
+    "hasDelta": true,
+    "highlights": [
+      "放宽二次确认弹窗「稀有魔力棱镜: 0个」检测区域 ROIBurnConfirmRP0 水平边界（X: 1080..1520 → 920..1560），修复仅剩 1 张或少量经验值卡时居中摘要行变窄左移导致左端被裁切 3 像素、误判未检测到 0个 而中止的问题。",
+      "补齐结算阶段变还失败与二次确认异常的诊断留证：为 FinishBattle 结算弹窗守卫开启 DumpDiagOnError，并在灵基变还二次确认弹窗校验失败点击「取消」前记录当前弹窗原始截图（burn_confirm_rp0_failed）至诊断快照。"
+    ]
+  },
+  {
+    "tag": "v1.5.1",
+    "date": "2026-12-26",
+    "series": "v0.3",
+    "headline": "修复灵基变还批量拖拽多选未触发红框导致误拉列表的问题",
+    "installerName": "fbb-setup-1.5.1-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.5.1/fbb-setup-1.5.1-amd64.exe",
+    "installerSizeMB": "12.6 MB",
+    "hasDelta": true,
+    "highlights": [
+      "将首卡起手按住时长从 180ms 调整为 600ms，稳过 FGO 灵基变还约 450–500ms 的红框区间多选激活线；激活后满屏场景按「首卡 → 最后一行第 1 列 → 最后一行第 7 列 → 贴底边保持 2.5s 自动翻页」平滑拖选，未满屏场景精准拖至末张卡片。",
+      "将 Win32 / MuMu 的 DragPath 由每段固定 10 步改为按像素距离自适应平滑步进（约 30px/步），并新增同轮拖拽失败熔断与弹性回弹等待，避免拖拽未生效时每批重复拉屏。",
+      "加固灵基变还筛选弹窗重置与异常诊断采样：打开「筛选设定」弹窗后补齐弹出动画稳定等待并将重置尝试增至 3 次，校验失败时在报错文本中附带 Open / Selected / Unselected 状态并在关闭弹窗前记录真实弹窗画面，外层 burn_exp_failed 快照改为抓取最新画面落盘。",
+      "修复结算「连续出击」弹窗未关闭时重复空跑计数：点击「连续出击」后校验弹窗确实已关闭（被吞点时最多重试 4 次并兼容超上限/体力不足/挑战道具不足弹窗），连续 4 次仍未关闭时留证并显式报错中止，防止跳过战斗空加场次。"
+    ]
+  },
+  {
+    "tag": "v1.5.0",
+    "date": "2026-12-25",
+    "series": "v0.3",
+    "headline": "新增「从者满时自动变还经验值卡」并自动续刷",
+    "installerName": "fbb-setup-1.5.0-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.5.0/fbb-setup-1.5.0-amd64.exe",
+    "installerSizeMB": "12.6 MB",
+    "hasDelta": true,
+    "highlights": [
+      "在「设置 → 刷本行为」新增「从者满时自动变还经验值卡」二级配置弹窗（默认关闭，支持 ★1–★5 独立多选芯片，默认勾选 ★1–★4 保留五星狗粮）。",
+      "仅在明确命中「从者数已超上限。」弹窗时触发（概念礼装满仍直接停机）；进入灵基变还后自动校验并切换左下角网格至最高密度（7×4），强制重置筛选并校验仅勾选「经验值」与所选星级，点「决定」前与二次确认弹窗双重校验 稀有魔力棱镜 = 0（兜底防误卖四五星真从者），同时自动处理「量子已到达上限。」弹窗。",
+      "新增多折点 L 型路径拖拽（DragPath：先纯水平向右扫过第 1 行锁定批量选卡模式，再竖直下拖底边自动滚屏单批多选，避免触发竖直列表下拉回弹）；ADB 等不支持路径拖拽的通道自动回退为占位感知多屏逐张点选（跳过空槽与已青框选中卡片，仅剩少量狗粮时精确直点）；变还完毕后经「达·芬奇工房」两步返回选关界面，等待过渡动画稳定后点击「上次执行」并自动校验离场重试续刷。",
+      "优化「技能自动升级」与第 2 部终章战报界面：优化「技能自动升级」弹窗布局：全 4 / 全 6 / 全 9 预设移至标题栏右侧改用原生实心 ChipButton，含 Lv.10 目标时在标题栏正下方展示通栏传承结晶提醒条，移除技能行间分割线并改用一体化凹槽胶囊步进器（− Lv.X +）。"
+    ]
+  },
+  {
+    "tag": "v1.4.4",
+    "date": "2026-12-25",
+    "series": "v0.3",
+    "headline": "新增第 2 部终章「支柱七树战」抓包战报（二级视图）",
+    "installerName": "fbb-setup-1.4.4-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.4.4/fbb-setup-1.4.4-amd64.exe",
     "installerSizeMB": "12.3 MB",
     "hasDelta": true,
     "highlights": [
-      "将刷本类型与目标次数从方案快照移至本机配置持久化，修改刷本类型或目标次数不再触发方案编辑/未保存提示，切换与还原方案也不会覆盖当前刷本类型与次数；方案列表元数据同步显示为「回合数 · 果实 · 更新时间」。",
-      "从 kubai-icons 补充 lock 图标（line / lineduo），将方案运行期锁定的 [锁] 文本替换为统一线性双色锁图标。",
-      "指令卡策略中的「任意从者兜底」支持 B / A / Q 每种色卡最多各选 3 张，含重复色卡时按第 1/2/3 张卡逐位遵循出卡顺位。"
+      "扩展 topLogin 解析器（internal/capture）支持读取服务端 userQuest 累计通关与挑战次数（严格脱敏不存储 userId，向后兼容旧版 box.json）。",
+      "在「设置 → 数据源 → 账号抓包导入」弹窗已导入摘要卡底部新增二级视图入口，汇总第 2 部终章全部 8 棵空想树（LB1–LB7 与 M·光谱）× 6 档难度（ζ 100 → α 120★★★）与 8 场决断战进度，展示总击破数、估算 AP 与等效金苹果、基础羁绊/御主经验与通关率。",
+      "接入 mygo 官方 ui/chart 绘制交互式环形扇形图（支持扇区与右侧图例悬停联动高亮及环心实时读数），支持一键复制纯文本战报；主/二级视图切换采用外框弹簧形变 + 不透明实体卡片推入过渡，兼顾 4 套主题浅/深色。",
+      "应用状态结构分组、偏大 UI 文件拆分与单测收敛（#143）：将 AppState 按领域归组为 13 个匿名嵌入子结构体并保持现有配置文件 100% 扁平 JSON 兼容；按职责拆分 internal/app/app.go、chaldea_picker.go 与 ui/widgets/widgets.go，并以事件驱动等待辅助替代 14 处单测轮询 time.Sleep。"
     ]
   },
   {
-    "tag": "v0.4.3",
-    "date": "2026-12-10",
+    "tag": "v1.4.3",
+    "date": "2026-12-25",
     "series": "v0.3",
-    "headline": "统一设备连接页与设置页信息图标（i）的气泡样式与交互体验",
-    "installerName": "bb-setup-0.4.3-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.4.3/bb-setup-0.4.3-amd64.exe",
-    "installerSizeMB": "12.3 MB",
+    "headline": "识图与设备热路径全面提速",
+    "installerName": "fbb-setup-1.4.3-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.4.3/fbb-setup-1.4.3-amd64.exe",
+    "installerSizeMB": "12.2 MB",
     "hasDelta": true,
     "highlights": [
-      "将设备页「设备地址 / 端口」与设置页「使用 BB 主题鼠标指针」「结束后剩余体力合青铜果实」「结束后自动动作」四处信息气泡全部统一为黑色上部悬浮样式。",
-      "统一悬停与点击交互：悬停预览、移出收起，点击弹出并固定显示，再次点击或点击空白处/按 Esc 收起；「使用 BB 主题鼠标指针」气泡未展示时点击先展开，展示期间点击图标或气泡本体跳转作者主页。"
+      "模板匹配接入缩放灰度、降采样金字塔与均值/范数缓存（Template.prepFor / downsampleFor），新增单次积分图多模板最优匹配 vision.MatchBest 用于波次、回合与暴击率十位识别，并将 battle 热循环的 img.At() 全面替换为零装箱 vision.RGBAt（含 YCbCr 快路径）。",
+      "优化掩码匹配（MatchMaskedGray）、MuMu 像素解码逐行拷贝与 ADB exec:screencap 预分配；ADB.Tap/Swipe 仅在底层拨号失败时才回退 adb.exe，避免执行报错触发重复点击。",
+      "导航、从者升级与技能升级流程复用灰度缓存与自定义导航图文件缓存，统一 screenshotWithReconnect 覆盖战斗、结算、助战与编队全链路断线恢复（#137、#139）。",
+      "安装包与内存瘦身、缓存与稳定性加固：清理零引用内嵌素材、重复模板与未使用图标变体，并将 4 份图鉴数据转为 gzip 压缩内嵌（859 KB → 130 KB），同时清理仓库历史归档目录（#141）。"
     ]
   },
   {
-    "tag": "v0.4.2",
-    "date": "2026-12-10",
+    "tag": "v1.4.2",
+    "date": "2026-12-25",
     "series": "v0.3",
-    "headline": "新增刷本期间防系统休眠与最大运行时长上限（#63）",
-    "installerName": "bb-setup-0.4.2-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.4.2/bb-setup-0.4.2-amd64.exe",
-    "installerSizeMB": "12.3 MB",
+    "headline": "优化选卡界面续关流程与御主技能冷却防误点",
+    "installerName": "fbb-setup-1.4.2-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.4.2/fbb-setup-1.4.2-amd64.exe",
+    "installerSizeMB": "14.4 MB",
     "hasDelta": true,
     "highlights": [
-      "在设置页「运行与防封」新增「刷本期间阻止系统休眠」开关（默认开启，Windows 下调用 SetThreadExecutionState 仅在任务运行期阻止系统休眠，任务结束、手动停止或应用退出时幂等恢复）与「最大运行时长上限」步进项（默认不限，支持按 30 分钟步进设置）。",
-      "达到运行时长上限时自动安全中止任务并发送明确通知，与手动停止和异常报错区分。",
-      "新增刷本完成后的收尾动作（#64）：设备层新增可选 GameStopper 接口（StopGame），ADB 与 MuMu 通道支持自动关闭游戏，雷电高速与 Win32 通道显式返回 ErrNotSupported、不静默降级。",
-      "在设置页「刷本行为」新增「结束后自动动作」（无 / 关游戏 / 休眠 / 关机），仅在刷本正常完成或达到时长上限后触发（先完成自动合青铜果实，异常停机不触发）；休眠与关机计入启动前高风险二次确认，触发前弹出 60 秒可取消倒计时弹窗（支持立即执行或随时取消）。"
+      "首次在选卡界面（StageBack）启动续关时，先点击右下角「返回」按钮（RectBackTap 对准真实按钮中心）退回战斗主界面（StageAttack），在无宝具卡遮挡的 HUD 上精准识别当前回合并按对应回合编排续关；若超时未能退出选卡界面，再在选卡界面识别回合按编排出卡，仍无法确认回合时才回退至兜底出卡（同步补充暗化 HUD 回合数识别档位）。",
+      "新增御主技能冷却检测（IsMasterSkillOnCooldown / MasterSkillCooldownROI）：展开御主礼装栏后检测到技能处于冷却中时自动跳过并收起技能栏；指向性/换人御主技能点击后补充目标选择弹窗检测（waitSkillPopupOpen），未弹出选择窗时不点击我方立绘，避免续关时重复点击已释放的御主技能导致误点敌人/从者详情。",
+      "修复 1 号位满 NP 宝具漏选问题：收紧底部从者状态栏 NP 槽检测区域（ServantNPTipROI 对准真实 4px 宝具条高度），detectBottomNPGaugeState 改用最亮行采样避免底边框暗像素拉低均值导致满 NP 被误判为未满；DetectAvailableNPs 补充宝具底条饱和主色判据，修复绿发红宝具从者（如恩奇都）受背景光效影响被漏检的问题。"
     ]
   },
   {
-    "tag": "v0.4.1",
-    "date": "2026-12-10",
+    "tag": "v1.4.1",
+    "date": "2026-12-24",
     "series": "v0.3",
-    "headline": "新增剩余体力自动/手动合成青铜果实功能（#60）",
-    "installerName": "bb-setup-0.4.1-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.4.1/bb-setup-0.4.1-amd64.exe",
-    "installerSizeMB": "12.3 MB",
+    "headline": "精简配置弹窗冗余副标题说明",
+    "installerName": "fbb-setup-1.4.1-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.4.1/fbb-setup-1.4.1-amd64.exe",
+    "installerSizeMB": "14.4 MB",
     "hasDelta": true,
     "highlights": [
-      "在设置页新增「结束后剩余体力合青铜果实」开关（默认关闭）及「立即合成」手动触发按钮，复用任务互斥通道并支持随时停止。",
-      "指定次数刷本正常完成后，自动经终端/行动力回复弹窗进入「兑换青铜树苗」，将数量滑块拉满并确认交换，随后依次关闭合成结果确认窗与行动力回复弹窗；若剩余体力不足 40 或未持有青铜树苗则优雅跳过并关闭窗口。",
-      "重构设置页功能分区与界面细节优化（#60）：保持两栏分区规范，按功能重组为左栏「外观与窗口 / 刷本行为」与右栏「运行与防封 / 数据源 / 关于 BB」，消除分区间分割线重叠加粗与标题栏底部多余边框线。",
-      "修复顶栏 Tab 悬停高亮覆盖顶栏底边分割线的问题。"
+      "移除「技能自动升级」「从者自动升级」「账号抓包导入」「远程通知」「从者满羁绊时自动停止」等配置弹窗标题下方的冗余小字说明（以及技能升级弹窗底部冗余提示文案）；「游戏内编队」弹窗仅在存在同步时间时于标题栏右侧紧凑展示时间，全站模态框统一为简洁单行标题栏。"
     ]
   },
   {
-    "tag": "v0.4.0",
-    "date": "2026-12-10",
+    "tag": "v1.4.0",
+    "date": "2026-12-24",
     "series": "v0.3",
-    "headline": "全面支持全从者分支/变色技能编排与自动化（含 Chaldea 导入适配）",
-    "installerName": "bb-setup-0.4.0-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.4.0/bb-setup-0.4.0-amd64.exe",
-    "installerSizeMB": "12.1 MB",
+    "headline": "新增「技能自动升级」独立实用工具",
+    "installerName": "fbb-setup-1.4.0-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.4.0/fbb-setup-1.4.0-amd64.exe",
+    "installerSizeMB": "14.4 MB",
     "hasDelta": true,
     "highlights": [
-      "覆盖 16 位分支技能从者（黄金BB、卫宫、太空伊什塔尔、库库尔坎、岸波白野、但丁、玉兔、芙萝拉、普勒拉蒂、莉莉丝等），支持回合编排与 Chaldea tdTypeChanges / skillActSelectSelections 自动映射，优化分支选择高亮视觉对比度。",
-      "新增 x.png 技能弹窗识别（兼容弹窗弹出时右下角攻击按钮仍可见的场景），防止误点从者立绘进入详情页。",
-      "优化设备连接体验与 ADB 截屏性能（#51）：新增模拟器/ADB 路径自动检测与 ADB 端口自动发现；统一设备连接页左右对齐与端口说明图标（支持悬停与点击展开），移除底部默认端口硬编码提示；切换连接方式浏览时不再误断开当前活跃连接。",
-      "ADB 后端升级为纯 Go 直连本地 127.0.0.1:5037 守护进程协议（优先 framebuffer: 帧缓冲，自动回退 exec:screencap 零拷贝与 PNG），消除频繁拉起 adb.exe 开销；同步优化动画期自适应轮询降频、单帧灰度缓存、并发预热编队模板与灵基阶段记忆，并修复 ADB 下配置变更换位偶尔丢点的问题。"
+      "入口位于顶栏「开始」下拉菜单 →「实用工具」分组，与「从者自动升级」并列（不侵入任务编排）；支持为「技能强化」界面已选从者的 3 个技能分别勾选并配置目标等级（默认 9/9/9，提供 全 4 / 全 6 / 全 9 一键预设、单技能 6 / 9 / 10 快捷档位与 1–10 步进微调，设置自动持久化）。",
+      "含 Lv.10 目标时在弹窗内以金色提示「9→10 级将消耗传承结晶」；内置「技能强化」标题与全量 1–10 级数字模板（skill_enhance_title.png / skill_enhance_digits），自动识别 3 槽位当前等级、青色高亮选中槽位、顶部红色缺料提示与右下角「强化」按钮亮暗状态。",
+      "每次点击确认弹窗「决定」前执行主界面与确认弹窗纯白字芯掩码双重等级核验以防误升超目标；进入升级动画与「技能 等级提升」结果界面后循环轻点专用安全区加速返回，并在全部技能达成目标后自动停机通知；遇所需道具或 QP 不足时立即中止并弹窗提醒。",
+      "修复 Windows 本地并发缓存原子替换与离线单测隔离问题：internal/chaldea 的 writeCache 串行化 os.Rename，避免 Windows NTFS 下高并发重命名同一目标缓存文件触发 Access is denied。"
     ]
   },
   {
-    "tag": "v0.3.22",
-    "date": "2026-12-10",
+    "tag": "v1.3.4",
+    "date": "2026-12-24",
     "series": "v0.3",
-    "headline": "新增本地多套刷本方案（Preset / Profile）管理（#52）",
-    "installerName": "bb-setup-0.3.22-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.22/bb-setup-0.3.22-amd64.exe",
-    "installerSizeMB": "12.0 MB",
+    "headline": "自动唤醒柱子战/活动本进场动画黑屏与静帧卡住",
+    "installerName": "fbb-setup-1.3.4-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.3.4/fbb-setup-1.3.4-amd64.exe",
+    "installerSizeMB": "14.4 MB",
     "hasDelta": true,
     "highlights": [
-      "本地 presets.json 原子持久化，支持新增/另存为、一键切换、未保存修改 ● 提示与覆盖保存/还原、行内原地重命名（自动聚焦并置光标至尾部）、按需搜索（≥5 套方案显示）、两步确认删除、滚动列表上下动态渐变遮罩与旧版 last_plan.json 平滑迁移，跨方案严格隔离本机路径与全局设置，任务运行中自动锁定防误改。",
-      "新增刷本效率统计面板（#53）：在 flow.RealExecutor 补充结构化统计事件采集，于运行日志页底部右侧悬浮文件夹页签式可折叠效率面板（带图层缓存过渡动画、不挤压日志空间、避让右侧 ×N 胶囊），展示完成场次、单场均时/总耗时/最快单场、四色苹果消耗、助战刷新与异常恢复次数，并持久化最近历史摘要至 stats_history.json。",
-      "归档 docs/ui/ 下 6 份早期历史视觉稿至 docs/ui/archive/，新增基于当前应用源码的交互式视觉稿 docs/ui/presets-and-stats-design.html。"
+      "WaitStage 在等待进入战斗期间新增极低开销的进场过场卡死检测（IsNearBlackFrame 8×8 稀疏网格采样，零分配）：加载后连续纯黑 ≥5s（通用 ≥8s）或连续未知进场画面 ≥12s 时，自动在安全空白区（RectBattleIntroTap）轻点唤醒并跳过卡住的进场动画/黑屏视频层，最多重试 6 次。",
+      "唤醒点击刻意不重置 Watchdog 与阶段超时截止时间，确保模拟器真实崩溃黑屏仍正常触发留证与防卡死保护。"
     ]
   },
   {
-    "tag": "v0.3.21",
-    "date": "2026-12-10",
+    "tag": "v1.3.3",
+    "date": "2026-12-24",
     "series": "v0.3",
-    "headline": "细化极端异常恢复策略",
-    "installerName": "bb-setup-0.3.21-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.21/bb-setup-0.3.21-amd64.exe",
-    "installerSizeMB": "12.0 MB",
+    "headline": "升级选卡界面宝具卡检测，修复高光白光束与深蓝星空背景漏检宝具",
+    "installerName": "fbb-setup-1.3.3-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.3.3/fbb-setup-1.3.3-amd64.exe",
+    "installerSizeMB": "14.4 MB",
     "hasDelta": true,
     "highlights": [
-      "检测到「通信中」（StageLoading）时重置看门狗并在 LoadingGrace（默认 60s）总上限内自动延长等待宽限，避免弱网时段误判卡死同时保留真死锁超时保护。",
-      "新增设备通道断连有限次退避重连（OnReconnect，默认最多 3 次，严格限定同通道重连并自动释放旧句柄）。",
-      "在 TemplateBank 预留可选维护/强制更新模板槽位（maintenance.png/force_update.png，缺失时静默跳过），并新增 ErrNonRecoverableModal：命中不可恢复弹窗或连续重连熔断时直接落盘诊断快照并优雅停机，避免无意义循环重启。"
+      "DetectAvailableNPs 改为同色通道对比背景基线，并新增底部不透明从者状态栏 NP 槽快筛（ServantHPBarROI / ServantNPTipROI）：明确 NP 未满 100% 的槽位零分配直接短路跳过 bjfy.png 与顶部卡面扫描，彻底杜绝亮白背景误报并显著降低检测耗时。",
+      "将底条饱和色分类合入 measureNPCardRegion 单遍扫描，并复用已有灰度缓存计算宝具卡底条未压暗高亮（maxRGB >= 215）与强边缘梯度结构特征（strongEdgeRatio），修复「麦哲伦·星路」等高光白光束 + 深蓝星空背景下暗色立绘宝具卡被误跳过的问题，同时兼容同色背景宝具与满 NP 眩晕无卡保护。"
     ]
   },
   {
-    "tag": "v0.3.20",
-    "date": "2026-12-10",
+    "tag": "v1.3.2",
+    "date": "2026-12-24",
     "series": "v0.3",
-    "headline": "新增异常现场诊断记录器（internal/flow/diag.go）：以有界环形缓冲保留最近帧 JPEG 截图、阶段信号与状态机",
-    "installerName": "bb-setup-0.3.20-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.20/bb-setup-0.3.20-amd64.exe",
-    "installerSizeMB": "12.0 MB",
+    "headline": "优化选卡指令卡色卡识别与展开就绪等待，修复漏点宝具与卡序误选",
+    "installerName": "fbb-setup-1.3.2-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.3.2/fbb-setup-1.3.2-amd64.exe",
+    "installerSizeMB": "14.4 MB",
     "hasDelta": true,
     "highlights": [
-      "新增异常现场诊断记录器（internal/flow/diag.go）：以有界环形缓冲保留最近帧 JPEG 截图、阶段信号与状态机轨迹，在触发看门狗卡死、阶段等待超时、助战刷新超限或编队校验失败时自动落盘快照并自动裁剪旧文件。",
-      "新增脱敏诊断包一键导出（internal/storage/diag_export.go 及日志页「诊断包」按钮）：将脱敏后的 PlanSnapshot、近期运行日志、最近诊断快照与卡死留证原子打包为 ZIP 文件，绝不包含本机路径或敏感凭据。"
+      "指令卡底条色卡识别升级为高饱和度红/蓝/绿像素占比投票（ClassifyCardBanner），自动过滤白金文字、暗边、背景光效与未展开槽位，修复 宝具 → B → B 偶发误选为 宝具 → B → A 的问题。",
+      "进入选卡界面（含 StageBack 选卡续关）新增动态就绪检测（waitCardsReady / AreCardsReady）：流畅回合零额外轮询直接出卡，动画偏慢时自动等 5 张指令卡滑入到位后再识卡与点击，避免首击被选卡展开动画吞掉。",
+      "显式编排的宝具在首帧未检出时延长滑入复检（最多 3 次 × 250ms，检齐即停）并同步刷新指令卡识别；补选提交后短等 Back 淡出防误入选卡续关，并输出单行 识卡 [...] → 出卡 [...] 摘要日志便于排障。",
+      "修复白亮 Boss 背景导致空宝具槽误报可用宝具：收紧 DetectAvailableNPs 背景基线并要求高亮/亮度判据附带单色主导的饱和卡色信号，修复「类星体·创世记」等高亮度背景将空宝具槽误判为可用宝具的问题。"
     ]
   },
   {
-    "tag": "v0.3.19",
-    "date": "2026-12-09",
+    "tag": "v1.3.1",
+    "date": "2026-12-24",
     "series": "v0.3",
-    "headline": "拆分刷本方案快照 PlanSnapshot 与持久化逻辑至 internal/app/plan_snapshot.go，导出方案",
-    "installerName": "bb-setup-0.3.19-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.19/bb-setup-0.3.19-amd64.exe",
-    "installerSizeMB": "11.9 MB",
+    "headline": "自定义卡序支持对宝具卡顺序进行排序",
+    "installerName": "fbb-setup-1.3.1-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.3.1/fbb-setup-1.3.1-amd64.exe",
+    "installerSizeMB": "14.4 MB",
     "hasDelta": true,
     "highlights": [
-      "拆分刷本方案快照 PlanSnapshot 与持久化逻辑至 internal/app/plan_snapshot.go，导出方案 JSON 不再泄露本机路径、设备参数与界面偏好，同时保持旧版方案文件无损导入。",
-      "将 storage.Settings 中默认开启的 MinToTray/MaxBondStop/AntiBanRandom 改为可选指针字段，旧版配置缺失这些键时保留默认值。",
-      "将 internal/flow/executor.go 按职责拆分为 executor.go、assist.go、battle_exec.go；以显式 SkipSettleDelays 与哨兵错误 ErrFormationCostExceeded 替换隐式魔数与中文错误子串匹配，并清理无引用的 ui/widgets/titlebar.go。"
+      "「默认出卡 / 本回合出卡 → 自定义卡序」各前排从者行新增「宝具」选卡按钮，支持与普通指令卡自由混排（例如 1B → 1B → 1宝具、1B → 1宝具 → 1A 或多宝具重排），实现先打指令卡再打宝具。",
+      "回合自定义卡序中点选某前排从者「宝具」时自动启用该回合对应从者宝具；在回合编排中关闭该从者宝具时同步移除对应宝具卡序项。",
+      "执行层按混排顺位依次点击普通指令卡与宝具卡；若指定普通卡未抽到则由兜底普通卡填入占位以保持后续宝具顺位不变，同时兼容超回合兜底与宝具未就绪回退。",
+      "修复出战编队更换/清空从者后回合编排残留旧技能：在编队抽屉更换为不同从者、点击「清空」或导入游戏内编队变更槽位从者时，自动清除对应槽位在所有回合编排中已选的从者技能、技能重置态（同步修正同回合其他技能重置边界）、宝具勾选/顺位及回合末退场覆写；重新点选同一从者不误清。"
     ]
   },
   {
-    "tag": "v0.3.18",
-    "date": "2026-12-09",
+    "tag": "v1.3.0",
+    "date": "2026-12-24",
     "series": "v0.3",
-    "headline": "修复 Chaldea 编队转换准确性问题：校正 tdTypeChanges 整数色卡枚举与弹窗选项顺序的映射并补齐字典形态解析",
-    "installerName": "bb-setup-0.3.18-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.18/bb-setup-0.3.18-amd64.exe",
-    "installerSizeMB": "11.9 MB",
+    "headline": "置顶紧凑小窗模式与零抖动 GPU 过渡动效",
+    "installerName": "fbb-setup-1.3.0-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.3.0/fbb-setup-1.3.0-amd64.exe",
+    "installerSizeMB": "14.4 MB",
     "hasDelta": true,
     "highlights": [
-      "修复 Chaldea 编队转换准确性问题：校正 tdTypeChanges 整数色卡枚举与弹窗选项顺序的映射并补齐字典形态解析；适配 2 选 1 变色技能（如卫宫 S3 蓝/红切换）选项映射；冠位助战礼装改从 CESlots 直接保留 3 槽位置语义；回合首动敌方目标写入 Turn.EnemyTarget 而非误生成回合中切目标动作；非法换人索引与未知动作类型显式记录警告并跳过无效动作。",
-      "修复图鉴查询与只读保护：AllServants/AllCEs/AllMysticCodes/FilterCEs 返回防御性副本避免外部篡改全局切片；LookupServant 在显式指定职阶后缀且未命中时不再静默回退到其他职阶同名从者；LookupMysticCode 补充全角/半角名称归一化匹配。"
+      "主窗右上角以「小窗模式」按钮替换原不可用的最大化按钮，切换为 320×104 置顶双行紧凑状态卡，一屏呈现运行状态徽标、设备通道、当前方案/任务流名、场次进度、均时/剩余预估或异常摘要与贴底进度条；大小窗切换前后放大/还原按钮屏幕坐标严格保持 0 像素漂移，系统托盘同步提供小窗切换入口，触发模态弹窗时自动还原主窗口。",
+      "采用静止透明 GPU 变形浮层与 DWMWA_CLOAK 幕后单次缩放，以显示器原生刷新率完成 150ms 平滑锚定过渡，彻底消除窗口缩放期间按钮抖动、主界面挤压及挪动后闪现问题。",
+      "小窗未连接模拟器时右下角按钮自动切为「连接」，支持原位后台直连与失败重试（实时展示连接状态与失败原因），连接成功后自动变为「开始」；点击顶栏设备标签可一键还原主窗并直达「设备连接」页。",
+      "从者与概念礼装选择器多维检索优化：扩充 475 位从者与 2734 张概念礼装目录元数据（含俗名/简称/国服和谐前原名别名、天地人星兽属性、宝具类型与礼装效果标签），检索支持俗名与多关键词匹配。"
     ]
   },
   {
-    "tag": "v0.3.17",
-    "date": "2026-12-09",
+    "tag": "v1.2.8",
+    "date": "2026-12-24",
     "series": "v0.3",
-    "headline": "优化 UI 渲染与落盘性能：theme.Current() 改为预构建色板缓存 + 无锁原子指针读取，消除每帧重复解析色值",
-    "installerName": "bb-setup-0.3.17-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.17/bb-setup-0.3.17-amd64.exe",
-    "installerSizeMB": "11.9 MB",
+    "headline": "助战从者识图支持灵衣头像回退",
+    "installerName": "fbb-setup-1.2.8-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.2.8/fbb-setup-1.2.8-amd64.exe",
+    "installerSizeMB": "14.3 MB",
     "hasDelta": true,
     "highlights": [
-      "优化 UI 渲染与落盘性能：theme.Current() 改为预构建色板缓存 + 无锁原子指针读取，消除每帧重复解析色值；ui/assets 移除启动时冗余的双重 image.Decode 并改为按需惰性解码；窗口运行态下的配置/方案保存改为 300ms 防抖合并写盘并在退出/重启前同步刷盘；日志虚拟列表改用单调递增稳定 Key。",
-      "修复 UI 交互与更新器细节：SegmentedTabs 下划线模式改用 TopNavTabsReactive 恢复指示条平滑过渡；清自由本正常完成后保留「已完成」状态展示；InstallUpdate 补充 10 分钟超时，并在 RelaunchApp 重启前调用 shutdown() 完成落盘与资源回收。"
+      "助战筛选「灵基：不限」且 1–4 破头像未命中时，自动按需读取并缓存该从者的灵衣头像（catalog.LoadServantCostumeURLs）进行兜底匹配，修复佩戴灵衣的助战从者（如杀狐「NFF 兔女郎」灵衣）无法匹配的问题；显式指定 1–4 破灵基时仍严格按目标阶段筛选。"
     ]
   },
   {
-    "tag": "v0.3.16",
-    "date": "2026-12-09",
+    "tag": "v1.2.7",
+    "date": "2026-12-23",
     "series": "v0.3",
-    "headline": "优化识图热路径与匹配健壮性：在 vision.Template 上按分辨率比例缓存缩放后的灰度模板，避免每帧重复重采样",
-    "installerName": "bb-setup-0.3.16-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.16/bb-setup-0.3.16-amd64.exe",
-    "installerSizeMB": "11.9 MB",
+    "headline": "从者自动升级实现内联「圣杯转临」完整流程",
+    "installerName": "fbb-setup-1.2.7-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.2.7/fbb-setup-1.2.7-amd64.exe",
+    "installerSizeMB": "14.3 MB",
     "hasDelta": true,
     "highlights": [
-      "优化识图热路径与匹配健壮性：在 vision.Template 上按分辨率比例缓存缩放后的灰度模板，避免每帧重复重采样；修复 FindAll 空屏校验、模板阈值回退与负坐标 ROI 偏移；DetectFormationScreen 改为轻量局部模板检测，避免每次判定触发全量 DetectFrame；补选指令卡路径改用 detectBattleFrameFast。",
-      "强化战斗与状态机防卡死闭环：DetectFrame 前置检测 Reconnect/NotAvailable 阻断弹窗，避免半透明遮罩下底层按钮误掩盖；修复清自由本地图红点排序的严格弱序一致性，并在展开关卡列表等待期间支持断线重连处理；新增 ErrStageTimeout 接入 Dealer.Deal，使超时触发 OnStuck 留证与自动重启闭环生效。"
+      "新增「前往圣杯转临」按钮模板（enhance_goto_grail.png / FindEnhanceGotoGrail），满破到达当前上限且开启「自动圣杯转临」时自动点击进入「圣杯转临」、确认「决定」、跳过过场与上限突破结算，并在完成后点击右侧「前往强化从者」返回继续升级；未开启时平滑停止并提示。",
+      "修复从者等级 OCR 漏字导致误判满级的问题：用实机等级条标准字体替换 enhance_digits/{0,2,4,5}.png 模板，修复 112/114 误读为 11/11、50/50 误读为 9/9 等漏字问题。",
+      "在 curLv >= capLv 满级停机判断增加 !IsEnhanceBtnEnabled 校验，确保右下角「强化」按钮亮起可用时绝不误停。"
+    ]
+  },
+  {
+    "tag": "v1.2.6",
+    "date": "2026-12-23",
+    "series": "v0.3",
+    "headline": "冠位助战「设定选择顺序」弹窗关闭防卡死修复",
+    "installerName": "fbb-setup-1.2.6-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.2.6/fbb-setup-1.2.6-amd64.exe",
+    "installerSizeMB": "14.3 MB",
+    "hasDelta": true,
+    "highlights": [
+      "ensureGrandAssistSort 检测到排序弹窗打开后增加 320ms 入场动画稳定等待，并将点击「确定/取消」关闭弹窗改为最多 3 次重试，避免弹窗缩放动画吞掉单次点击导致弹窗滞留。",
+      "在 WaitStage 的 StageUnknown 兜底分支补充识别残留的「设定选择顺序」弹窗并自动点「取消」关闭，防止遮挡助战列表触发 90 秒超时停机。"
+    ]
+  },
+  {
+    "tag": "v1.2.5",
+    "date": "2026-12-23",
+    "series": "v0.3",
+    "headline": "从者自动升级支持大成功/极大成功经验值溢出返还弹窗",
+    "installerName": "fbb-setup-1.2.5-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.2.5/fbb-setup-1.2.5-amd64.exe",
+    "installerSizeMB": "14.3 MB",
+    "hasDelta": true,
+    "highlights": [
+      "新增经验值溢出返还弹窗底部居中「关闭」按钮识别（ROIEnhanceOverflowClose / FindEnhanceOverflowClose），在强化动画等待与主循环入口自动点击关闭并继续升级，不再因弹窗遮挡而超时。",
+      "从者自动升级补齐「前往灵基再临」与「前往强化从者」内联跳转及长语音等待：新增「前往灵基再临」按钮模板（enhance_goto_ascend.png / FindEnhanceGotoAscend），从者满级且启用自动灵基再临时自动点击跳转；未启用时平滑停止并提示，同时在等级 OCR 未命中时兜底避免误判缺狗粮。",
+      "将灵基再临等待超时由 28s 延长至 75s，完整覆盖不可跳过的圣肖像进化语音及新技能/纯净棱镜结算界面。",
+      "新增「前往强化从者」按钮模板（enhance_goto_enhance.png / FindEnhanceGotoEnhance），灵基再临完成后自动点击右侧内联按钮返回「从者强化」继续升级。"
+    ]
+  },
+  {
+    "tag": "v1.2.4",
+    "date": "2026-12-23",
+    "series": "v0.3",
+    "headline": "满羁绊自动停止支持按结算位置跳过检测",
+    "installerName": "fbb-setup-1.2.4-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.2.4/fbb-setup-1.2.4-amd64.exe",
+    "installerSizeMB": "14.2 MB",
+    "hasDelta": true,
+    "highlights": [
+      "将「与从者的牵绊」结算检测拆分为 5 个自出从者槽位（ROIMaxBondSlots / MaxBondSlots），按从左到右 1–5 号位独立识别「最大值」，结算停止日志同步标明具体满羁绊槽位。",
+      "设置页「从者满羁绊时自动停止」改为可点击二级配置入口，弹窗内支持总开关、勾选跳过检测的 1–5 号位与「清空跳过」，并持久化至本地设置与工作流。",
+      "持有数已超上限弹窗提醒并原地停止：新增「灵基保管室」按钮识别模板（boxFull.png / ROIBoxFull），在 DetectFrame 中优先于通用关闭弹窗拦截，避免误点「关闭」导致循环。",
+      "检测到从者或概念礼装持有数超上限时原地停止不执行点击，主窗口弹出「持有数已超上限」提醒并在开启远程通知时发送推送。"
+    ]
+  },
+  {
+    "tag": "v1.2.3",
+    "date": "2026-12-23",
+    "series": "v0.3",
+    "headline": "全槽位冠位开关与多冠位验队修复",
+    "installerName": "fbb-setup-1.2.3-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.2.3/fbb-setup-1.2.3-amd64.exe",
+    "installerSizeMB": "14.2 MB",
+    "hasDelta": true,
+    "highlights": [
+      "编队抽屉顶部新增「设为冠位」开关（助战与非助战槽位均可设置），开启冠位后解锁「通常 / 牵绊 / 报酬」3 礼装槽并在非助战卡片左上角展示 冠N 角标；关闭冠位后自动清空第 2/3 枚礼装并回退为「常规 · 单礼装」。",
+      "AppState / PlanSnapshot / config.Plan 新增 PartyGrand 字段（自动兼容迁移旧版含第 2/3 枚礼装的方案快照），修复应用含多个冠位的 Chaldea 编队后关闭非关键非助战冠位时，进本前验队误打开冠位 3 槽弹层导致报错的问题。",
+      "Chaldea 编队应用改为新建方案：应用 Chaldea 编队前先保留原有方案，应用后直接新建并激活独立方案，不再覆盖当前队伍配置。",
+      "满羁绊礼装详情页自动关闭：DetectFrame 新增礼装详情页左上角「关闭」按钮识别（ROICEDetailClose / close.png），由弹窗守卫器自动点击左上角「关闭」继续推进结算，避免满羁绊获得羁绊礼装后点击进入详情页导致结算卡住超时。"
+    ]
+  },
+  {
+    "tag": "v1.2.2",
+    "date": "2026-12-22",
+    "series": "v0.3",
+    "headline": "游戏冷启动弹窗自动处理增强",
+    "installerName": "fbb-setup-1.2.2-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.2.2/fbb-setup-1.2.2-amd64.exe",
+    "installerSizeMB": "14.2 MB",
+    "hasDelta": true,
+    "highlights": [
+      "放宽启动弹窗「关闭」按钮识别区域（ROILaunchModalClose），兼容「御主任务已更新」等双按钮确认弹窗的左侧「关闭」按钮（同步覆盖主界面导航前置清理、合果与免费抽卡的弹窗守卫）。",
+      "新增「资料更新」弹窗识别模板（launch_data_update.png）与冷启动状态机处理，自动点击右侧「开始更新资料」继续进入游戏。"
+    ]
+  },
+  {
+    "tag": "v1.2.1",
+    "date": "2026-12-20",
+    "series": "v0.3",
+    "headline": "Chaldea 编队库章节目录过滤与命名区分",
+    "installerName": "fbb-setup-1.2.1-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.2.1/fbb-setup-1.2.1-amd64.exe",
+    "installerSizeMB": "14.2 MB",
+    "hasDelta": true,
+    "highlights": [
+      "过滤 Atlas Academy 中无关卡数据的目录头 ID 段（11000–19000 整千位，含空 终章 目录 15000）以及已知无任何可刷战斗关卡的空容器/纯序章（奏章 序、终章_序、幕间物语、主线物语）。",
+      "将 war 407 明确标识为「终章（柱子战/追忆战）」，便于与空目录和序章区分。",
+      "左栏在拉取到 0 个可刷关卡的章节时动态隐藏，避免展示空条目（同时保持普通章节切入时的零重建性能）。",
+      "单元测试优化：消除 internal/flow 合果与从者升级单测中的真实等待耗时，清理 internal/app 中易碎的静态 UI 文案断言，并在 AGENTS.md 中补充相关单测规范。"
+    ]
+  },
+  {
+    "tag": "v1.2.0",
+    "date": "2026-12-20",
+    "series": "v0.3",
+    "headline": "新增「从者自动升级」独立实用工具",
+    "installerName": "fbb-setup-1.2.0-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.2.0/fbb-setup-1.2.0-amd64.exe",
+    "installerSizeMB": "14.2 MB",
+    "hasDelta": true,
+    "highlights": [
+      "入口位于顶栏「开始 ▾」下拉菜单 →「实用工具」（不侵入任务编排），支持设定目标等级（1–120，提供 Lv.70 / 80 / 90 / 100 / 120 快捷档位与持久化记忆）。",
+      "自动识别「从者强化」界面状态、当前/上限等级数字及 4 颗灵基再临菱形图标，循环喂狗粮、确认弹窗、轻点加速结果动画并跳过升级对话语音；到达当前上限时按开关自动跳转 灵基再临（默认开启）或 圣杯转临（默认关闭，防止误耗圣杯/从者币）。",
+      "新增缺狗粮防卡死保护：点击「推荐选择」后仍无可用素材或连续未弹出确认窗时，立即安全停机并弹出「缺少狗粮，已停止升级」提醒弹窗（同步触发远程通知）。",
+      "界面布局与弹窗视觉优化：设置页「界面风格」卡片收紧为一级单行 4 张等高紧凑排布（默认 / Samurai Remnant / EXTRA Record / strange Fake），消除折行空位并保持名称单行不换行。"
+    ]
+  },
+  {
+    "tag": "v1.1.4",
+    "date": "2026-12-19",
+    "series": "v0.3",
+    "headline": "安装包瘦身与内置模板归档",
+    "installerName": "fbb-setup-1.1.4-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.1.4/fbb-setup-1.1.4-amd64.exe",
+    "installerSizeMB": "14.0 MB",
+    "hasDelta": true,
+    "highlights": [
+      "将 47 张当前生产代码未引用的内置 PNG 模板（约 717 KB）移出 go:embed 打包目录至归档目录保留，减小可执行文件与安装包体积；同步清理色卡分类中的无用参数与过期注释，并修复资源渲染单测在源码树残留临时文件的问题。",
+      "刷本状态机与弹窗守卫重构：抽离统一的弹窗守卫器（modalGuard）与前置覆盖弹窗关闭原语，收口进本等待、结算与合果流程中的加载宽限、重连与覆盖弹窗拦截逻辑；拆分 WaitStage、FinishBattle、助战行匹配与进本前编队核验为职责清晰的子步骤，提升长期稳定性与可维护性。",
+      "界面层与任务编排代码结构优化：抽离通用「+N」溢出标签悬停浮层组件（overflowChipPopover），消除 Chaldea 分类栏与运行日志筛选栏的重复实现；拆分任务编排注册表、自动战斗页、方案转换层与 App 子域状态控制器，降低后续迭代耦合度。"
+    ]
+  },
+  {
+    "tag": "v1.1.3",
+    "date": "2026-12-19",
+    "series": "v0.3",
+    "headline": "新增概念礼装分类筛选与「任意牵绊礼装」支持",
+    "installerName": "fbb-setup-1.1.3-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.1.3/fbb-setup-1.1.3-amd64.exe",
+    "installerSizeMB": "14.6 MB",
+    "hasDelta": true,
+    "highlights": [
+      "概念礼装选择抽屉新增 全部 / 牵绊 / 常规 / 兑换 / 活动 / 专属 / 纪念 / 情人节 / 经验 九类筛选标签（抽离通用 widgets.ChipFilterBar 控件），其中「牵绊」涵盖 60 张常驻提升牵绊值获取的礼装（迦勒底午茶时光、迦勒底午餐时光等优先展示），「专属」保留 475 张从者 10 羁绊专属礼装；切换冠位助战礼装槽位时自动联动对应分类。",
+      "出战编队与助战配置新增 「任意牵绊礼装」 选项，助战选人与自动编队/进本验队均支持自动匹配核心 5★ 牵绊加成礼装（兼容常规与冠位助战、仅礼装模式及满破校验），并在启动前自动预热对应礼装模板。",
+      "修复幕间物语战斗统计漏报与效率面板全链路漏记：修复 RunBattle 在结算阶段提前标记完成导致单场正常战斗（含「幕间物语」及任务编排自动刷本步骤）漏发 StatsEventRunComplete、效率面板始终不计数的问题。",
+      "补齐日志页效率面板在运行中的实时进度刷新、选助战阶段刷新次数统计与多处弹窗恢复次数归集，并同步完善混合含幕间任务流的标题及历史摘要前缀。"
+    ]
+  },
+  {
+    "tag": "v1.1.2",
+    "date": "2026-12-18",
+    "series": "v0.3",
+    "headline": "修复合果打开行动力回复弹窗时被连续前置弹窗中止：冷启动进入主界面后若在点击左下角「体力 +」瞬间连续弹出公告/指引、风暴罐上限等",
+    "installerName": "fbb-setup-1.1.2-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.1.2/fbb-setup-1.1.2-amd64.exe",
+    "installerSizeMB": "14.6 MB",
+    "hasDelta": true,
+    "highlights": [
+      "修复合果打开行动力回复弹窗时被连续前置弹窗中止：冷启动进入主界面后若在点击左下角「体力 +」瞬间连续弹出公告/指引、风暴罐上限等前置弹窗，此前每次关弹窗都会消耗重试次数（上限 2 次），导致清完弹窗后直接报错「未能打开行动力回复弹窗」；现已将前置弹窗关闭上限（8 次）与有效点击重试解耦，并在每次点击「体力 +」前先清完当前画面上的前置遮挡弹窗。"
+    ]
+  },
+  {
+    "tag": "v1.1.1",
+    "date": "2026-12-17",
+    "series": "v0.3",
+    "headline": "修复进本加载稍慢即报错中止：进本加载画面「小贴士」此前被误判为提示弹窗，每次轮询都会点屏并累计弹窗次数，加载稍慢就触发「连续触发",
+    "installerName": "fbb-setup-1.1.1-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.1.1/fbb-setup-1.1.1-amd64.exe",
+    "installerSizeMB": "14.6 MB",
+    "hasDelta": true,
+    "highlights": [
+      "修复进本加载稍慢即报错中止：进本加载画面「小贴士」此前被误判为提示弹窗，每次轮询都会点屏并累计弹窗次数，加载稍慢就触发「连续触发提示弹窗超过 20 次」中止任务；现改为与「通信中」一致按加载中处理，不再点屏，并在加载宽限（默认 60s）内耐心等待，真正卡死时仍会显式超时报错。",
+      "幕间物语自动关闭「从者资料更新」弹窗：幕间物语通关后弹出的「××的从者资料更新！」弹窗现会在进本等待、结算与幕间寻本过程中被自动识别并点击「关闭」，不再卡住流程。",
+      "任务编排「前往指定副本 → 幕间物语」移除多余的「导航说明」标签文字，界面更清爽。"
+    ]
+  },
+  {
+    "tag": "v1.1.0",
+    "date": "2026-12-17",
+    "series": "v0.3",
+    "headline": "新增「幕间物语」自动刷取与任务编排导航",
+    "installerName": "fbb-setup-1.1.0-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.1.0/fbb-setup-1.1.0-amd64.exe",
+    "installerSizeMB": "14.6 MB",
+    "hasDelta": true,
+    "highlights": [
+      "在「自动战斗」页「刷本类型」下拉新增 「幕间物语」 模式，不限目标场次，自动在「幕间物语列表 ↔ 故事的舞台」之间往返清理所有可挑战幕间（同时兼容需跳转章节地图的幕间与列表直进型幕间，并自动防误刷自由本）。",
+      "在「任务编排 → 前往指定副本」新增 「幕间物语」 分类，支持从主界面自动经「迦勒底之门 → 幕间物语」进入列表，并在已处于相关界面时原地衔接。",
+      "补齐战前与战后剧情「跳过 ▶ → 是」二次确认闭环，兼容纯剧情 0 战斗幕间节；遇到「编成条件」编制限制或剧情限定 NPC/职阶助战限制时自动暂停并弹出提示框（同步推送通知），手动调整后可一键「继续执行」。",
+      "冷启动卡死超时与主界面/合果弹窗修复：改进冷启动自动进游戏超时判定：由固定 2m0s 总计时改为单阶段无进展/疑似卡死超时（阶段推进、弹窗切换或加载画面显著变化时自动重置），并设 6m0s 总耗时安全上限，避免模拟器冷启动叠加多层弹窗时误报超时。"
+    ]
+  },
+  {
+    "tag": "v1.0.1",
+    "date": "2026-12-16",
+    "series": "v0.3",
+    "headline": "底栏远程条件公告条",
+    "installerName": "fbb-setup-1.0.1-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/FBB-release/releases/download/v1.0.1/fbb-setup-1.0.1-amd64.exe",
+    "installerSizeMB": "14.6 MB",
+    "hasDelta": true,
+    "highlights": [
+      "在底栏版本号位置新增可由 GitHub（QiYuOr2/FBB-release/announcements.json，并自动回退官网静态副本）远程配置的紧凑语义公告条，自动适配全部四套主题与浅/深色板，同时覆盖自动战斗、任务编排与设备连接三页底栏。",
+      "支持多维度条件匹配：版本号范围（minVersion / maxVersion）、指定版本列表与通配（versions，如 1.0.*）、生效时间窗口（startAt / endAt）、设备连接通道（deviceModes）、游戏包名（gamePackages）、界面主题（themes）及系统架构（os / arch），按优先级自动选取展示。",
+      "支持公告外链跳转、可关闭公告的本地持久化记录（重启不重复弹出），且当检测到新版本或处于下载/安装/就绪态时仍优先展示更新入口。"
     ]
   }
 ]

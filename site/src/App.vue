@@ -326,7 +326,7 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
                     <th>通道</th>
                     <th>截屏方式</th>
                     <th>输入方式</th>
-                    <th>卡死重启</th>
+                    <th>一键启动</th>
                     <th>适用场景</th>
                   </tr>
                 </thead>
@@ -335,7 +335,7 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
                     <td class="ch-name">{{ ch.name }}</td>
                     <td><code>{{ ch.capture }}</code></td>
                     <td><code>{{ ch.input }}</code></td>
-                    <td>{{ ch.autoRestart }}</td>
+                    <td>{{ ch.oneClickLaunch }}</td>
                     <td class="ch-desc">{{ ch.bestFor }}</td>
                   </tr>
                 </tbody>

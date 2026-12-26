@@ -10,8 +10,7 @@ import {
   ChevronDown,
   Search,
   Terminal,
-  ShieldCheck,
-  ShieldAlert,
+  Lock,
   Info,
   ArrowUpRight,
   Sliders,
@@ -93,6 +92,7 @@ onBeforeUnmount(() => {
   stageRo?.disconnect();
   shellRo?.disconnect();
   clearTimeout(captureTimer);
+  clearTimeout(wfDemoTimer);
 });
 
 const stageStyle = computed(() => {
@@ -205,9 +205,22 @@ const wfDragFromIdx = ref(-1);
 const wfDragOverIdx = ref(-1);
 
 // 模拟运行状态
+const wfRunningId = ref('');
 const wfLastRunWorkflowId = ref('');
 const wfLastRunSummary = ref('');
 const wfStepStatuses = ref<Record<string, 'success' | 'skipped'>>({});
+let wfDemoTimer: ReturnType<typeof setTimeout> | undefined;
+
+function isWorkflowLocked(wfId?: string): boolean {
+  return Boolean(wfId) && wfRunningId.value === wfId;
+}
+
+function stopRunningDemo() {
+  clearTimeout(wfDemoTimer);
+  wfDemoTimer = undefined;
+  wfRunningId.value = '';
+  isRunning.value = false;
+}
 
 const activeWorkflow = computed(
   () => workflows.value.find((w) => w.id === activeWorkflowId.value) ?? workflows.value[0],
@@ -262,6 +275,7 @@ function createWorkflowDemo() {
 }
 
 function startRenameWorkflow(wf: WorkflowItem) {
+  if (isWorkflowLocked(wf.id)) return;
   closeWorkflowMenus();
   wfDeleteConfirmId.value = '';
   wfRenameId.value = wf.id;
@@ -269,6 +283,7 @@ function startRenameWorkflow(wf: WorkflowItem) {
 }
 
 function commitRenameWorkflow(wf: WorkflowItem) {
+  if (isWorkflowLocked(wf.id)) return;
   const name = wfRenameName.value.trim();
   if (name) wf.name = name;
   wfRenameId.value = '';
@@ -290,7 +305,7 @@ function duplicateWorkflowDemo(wf: WorkflowItem) {
 }
 
 function deleteWorkflowDemo(id: string) {
-  if (workflows.value.length <= 1) return;
+  if (isWorkflowLocked(id) || workflows.value.length <= 1) return;
   workflows.value = workflows.value.filter((w) => w.id !== id);
   if (activeWorkflowId.value === id) {
     activeWorkflowId.value = workflows.value[0]?.id ?? '';
@@ -300,7 +315,7 @@ function deleteWorkflowDemo(id: string) {
 
 function addWorkflowStepDemo(kind: WorkflowStepKind) {
   const wf = activeWorkflow.value;
-  if (!wf) return;
+  if (!wf || isWorkflowLocked(wf.id)) return;
   const id = `st_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
   const step: WorkflowStepConfig = {
     id,
@@ -323,7 +338,7 @@ function addWorkflowStepDemo(kind: WorkflowStepKind) {
 
 function removeWorkflowStepDemo(stepId: string) {
   const wf = activeWorkflow.value;
-  if (!wf) return;
+  if (!wf || isWorkflowLocked(wf.id)) return;
   wf.steps = wf.steps.filter((s) => s.id !== stepId);
   if (expandedStepId.value === stepId) expandedStepId.value = '';
   wfStepMenuId.value = '';
@@ -365,6 +380,7 @@ function pickDemoCustomImage(step: WorkflowStepConfig) {
 }
 
 function onStepDragStart(step: WorkflowStepConfig, idx: number, ev: DragEvent) {
+  if (isWorkflowLocked(activeWorkflow.value?.id)) return;
   wfDragStepId.value = step.id;
   wfDragFromIdx.value = idx;
   wfDragOverIdx.value = idx;
@@ -375,14 +391,14 @@ function onStepDragStart(step: WorkflowStepConfig, idx: number, ev: DragEvent) {
 }
 
 function onStepDragOver(idx: number, ev: DragEvent) {
-  if (!wfDragStepId.value) return;
+  if (!wfDragStepId.value || isWorkflowLocked(activeWorkflow.value?.id)) return;
   ev.preventDefault();
   wfDragOverIdx.value = idx;
 }
 
 function onStepDrop(idx: number) {
   const wf = activeWorkflow.value;
-  if (wf && wfDragFromIdx.value >= 0 && wfDragFromIdx.value !== idx) {
+  if (wf && !isWorkflowLocked(wf.id) && wfDragFromIdx.value >= 0 && wfDragFromIdx.value !== idx) {
     const [moved] = wf.steps.splice(wfDragFromIdx.value, 1);
     wf.steps.splice(idx, 0, moved);
   }
@@ -401,27 +417,40 @@ function runWorkflowDemo(wf: WorkflowItem) {
   runMenuOpen.value = false;
   closeWorkflowMenus();
   const enabledSteps = wf.steps.filter((s) => s.enabled);
-  if (enabledSteps.length === 0) return;
-  const statuses: Record<string, 'success' | 'skipped'> = {};
-  for (const s of wf.steps) {
-    statuses[s.id] = s.enabled ? 'success' : 'skipped';
-  }
-  wfStepStatuses.value = statuses;
-  wfLastRunWorkflowId.value = wf.id;
+  if (enabledSteps.length === 0 || isRunning.value) return;
+  clearTimeout(wfDemoTimer);
+  isRunning.value = true;
+  wfRunningId.value = wf.id;
+  if (wfRenameId.value === wf.id) wfRenameId.value = '';
+  if (wfDeleteConfirmId.value === wf.id) wfDeleteConfirmId.value = '';
+  if (wf.steps.some((s) => s.id === expandedStepId.value)) expandedStepId.value = '';
   const labels = enabledSteps.map((s) => lookupStepMeta(s.kind).label);
-  wfLastRunSummary.value = `已完成：${labels.join(' → ')}`;
+  wfLastRunWorkflowId.value = wf.id;
+  wfLastRunSummary.value = `执行中：${labels[0]}（其余任务流仍可自由编辑）`;
   if (enabledSteps.some((s) => s.kind === 'launch_game')) {
     deviceConnected.value = true;
     connectedDeviceMode.value = deviceMode.value;
+    deviceEmuRunning.value[deviceMode.value] = true;
   }
-  logsData.value.unshift({
-    time: '2026-12-15 03:50:12',
-    tag: '任务',
-    tone: 'live',
-    text: `任务编排「${wf.name}」${wfLastRunSummary.value}`,
-  });
   activeWorkflowId.value = wf.id;
   activeTab.value = 'workflow';
+
+  wfDemoTimer = setTimeout(() => {
+    const statuses: Record<string, 'success' | 'skipped'> = {};
+    for (const s of wf.steps) {
+      statuses[s.id] = s.enabled ? 'success' : 'skipped';
+    }
+    wfStepStatuses.value = statuses;
+    wfLastRunSummary.value = `已完成：${labels.join(' → ')}`;
+    wfRunningId.value = '';
+    isRunning.value = false;
+    logsData.value.unshift({
+      time: '2026-12-26 20:50:12',
+      tag: '任务',
+      tone: 'live',
+      text: `任务编排「${wf.name}」${wfLastRunSummary.value}`,
+    });
+  }, 6000);
 }
 
 function runSingleStepDemo(wf: WorkflowItem, step: WorkflowStepConfig) {
@@ -866,7 +895,7 @@ function applyGameDeckDemo(deck: GameDeckDemo) {
 const farmingMode = ref<'loop' | 'freequest'>('loop');
 const targetRuns = ref(30);
 const selectedApples = ref<AppleId[]>(['gold', 'blue']);
-const spellRevive = ref(false);
+const autoBurnExp = ref(false);
 
 const APPLES: { id: AppleId; label: string; img: string }[] = [
   { id: 'gold', label: '金', img: 'apple/gold.png' },
@@ -1174,26 +1203,23 @@ function applyChaldeaTeamDemo(tm: ChaldeaDemoTeam) {
 }
 
 // ============================================================================
-// Tab 2: 设备连接（1:1 对齐 internal/app/pages.go devicePage）
+// Tab 2: 设备连接（1:1 对齐 internal/app/device_page.go）
 // ============================================================================
 const DEVICE_MODES: {
   key: DeviceModeKey;
   name: string;
-  restart: boolean;
   summary: string;
 }[] = [
-  { key: 'ld', name: '雷电高速接口', restart: false, summary: 'ldopengl64.dll + Win32 点击' },
-  { key: 'adb', name: 'ADB 方式', restart: true, summary: '独立 ADB 通道 · 通用模拟器/真机' },
+  { key: 'ld', name: '雷电高速接口', summary: 'ldopengl64.dll + Win32 点击' },
+  { key: 'adb', name: 'ADB 方式', summary: '独立 ADB 通道 · 通用模拟器/真机' },
   {
     key: 'mumu',
     name: 'MuMu 高速接口',
-    restart: true,
     summary: 'external_renderer_ipc.dll + MuMuManager',
   },
   {
     key: 'win32',
     name: 'Win32 窗口方式',
-    restart: false,
     summary: 'BitBlt / PrintWindow + SendMessage',
   },
 ];
@@ -1201,6 +1227,13 @@ const DEVICE_MODES: {
 const deviceMode = ref<DeviceModeKey>('ld');
 const connectedDeviceMode = ref<DeviceModeKey>('ld');
 const deviceConnected = ref(true);
+const deviceActionMenuOpen = ref(false);
+const deviceEmuRunning = ref<Record<DeviceModeKey, boolean>>({
+  ld: true,
+  mumu: false,
+  adb: false,
+  win32: false,
+});
 const probeMsg = ref('');
 const ldInstallDir = ref('D:\\leidian\\LDPlayer9');
 const ldInstanceIdx = ref('0');
@@ -1217,35 +1250,59 @@ const currentDeviceMode = computed(
 const activeConnectedMode = computed(
   () => DEVICE_MODES.find((m) => m.key === connectedDeviceMode.value) ?? DEVICE_MODES[0],
 );
-const canLaunchGame = computed(() => deviceMode.value !== 'win32');
+const canLaunchEmulator = computed(() => deviceMode.value === 'ld' || deviceMode.value === 'mumu');
+const currentEmuRunning = computed(() => Boolean(deviceEmuRunning.value[deviceMode.value]));
+const devicePrimaryBtnLabel = computed(() => {
+  if (canLaunchEmulator.value && !currentEmuRunning.value) {
+    return '启动模拟器并连接';
+  }
+  return deviceConnected.value ? '切换并连接' : '连接';
+});
 
 function selectDeviceMode(key: DeviceModeKey) {
   if (deviceMode.value === key) return;
   deviceMode.value = key;
+  deviceActionMenuOpen.value = false;
   probeMsg.value = '';
 }
 
 function probeDevice(connect: boolean) {
+  deviceActionMenuOpen.value = false;
   if (connect) {
     deviceConnected.value = true;
     connectedDeviceMode.value = deviceMode.value;
-    probeMsg.value = `${currentDeviceMode.value.name} 已建立连接（1280×720）`;
+    if (canLaunchEmulator.value) {
+      deviceEmuRunning.value[deviceMode.value] = true;
+    }
+    probeMsg.value = `${currentDeviceMode.value.name} 已建立连接（1920×1080）`;
   } else {
     probeMsg.value = `检测通过：${currentDeviceMode.value.name} 可正常抓图与输入`;
   }
 }
 
 function launchGameDemo() {
+  deviceActionMenuOpen.value = false;
   deviceConnected.value = true;
   connectedDeviceMode.value = deviceMode.value;
-  probeMsg.value = `已通过 ${currentDeviceMode.value.name} 启动游戏并跳过开屏/公告直达主界面`;
+  if (canLaunchEmulator.value) {
+    deviceEmuRunning.value[deviceMode.value] = true;
+  }
+  probeMsg.value = `已通过 ${currentDeviceMode.value.name} 启动并连接，跳过开屏/公告直达主界面`;
+}
+
+function onDevicePrimaryAction() {
+  if (canLaunchEmulator.value && !currentEmuRunning.value) {
+    launchGameDemo();
+  } else {
+    probeDevice(true);
+  }
 }
 
 // ============================================================================
-// Tab 3: 运行日志（1:1 对齐 internal/app/pages.go logsPage & state.go）
+// Tab 3: 运行日志（1:1 对齐 internal/app/logs_page.go & state.go）
 // ============================================================================
-const CORE_LOG_TAGS = ['全部', '任务', '寻本', '识图', '操作', '策略'];
-const OVERFLOW_LOG_TAGS = ['令咒', '编队', '编排', '配置', '设备', '系统'];
+const CORE_LOG_TAGS = ['全部', '操作', '识图', '策略', '设备', '任务'];
+const OVERFLOW_LOG_TAGS = ['编队', '导航', '寻本', '配置', '升级', '系统', '技能', '编排', '令咒'];
 
 const logFilter = ref('全部');
 const logOverflowOpen = ref(false);
@@ -1472,7 +1529,6 @@ const autoCheckUpdates = ref(true);
 const preventSleep = ref(true);
 const maxRunMinutes = ref(0);
 const antiBanRandom = ref(true);
-const stuckRestart = ref(false);
 const watchdogTimeout = ref(90);
 const chaldeaMirror = ref<'global' | 'cn'>('global');
 const updateCheckMsg = ref('');
@@ -1651,7 +1707,11 @@ function checkUpdateDemo() {
                 class="bb-win-cta-main"
                 @click="
                   runMenuOpen = false;
-                  isRunning = !isRunning;
+                  if (isRunning) {
+                    stopRunningDemo();
+                  } else {
+                    isRunning = true;
+                  }
                 "
               >
                 <Square v-if="isRunning" :size="11" />
@@ -2454,7 +2514,10 @@ function checkUpdateDemo() {
                       <span class="bb-wf-item-name">{{ wf.name }}</span>
                       <span class="bb-wf-item-count">{{ enabledStepCount(wf) }} 步</span>
                     </button>
-                    <div class="bb-wf-more-wrap" @click.stop>
+                    <div v-if="isWorkflowLocked(wf.id)" class="bb-wf-lock-ico" title="该任务流正在执行中，已锁定禁止编辑">
+                      <Lock :size="12" />
+                    </div>
+                    <div v-else class="bb-wf-more-wrap" @click.stop>
                       <button
                         type="button"
                         class="bb-wf-more-btn"
@@ -2525,44 +2588,55 @@ function checkUpdateDemo() {
                 {{ activeWorkflow.steps.length }} 步
               </span>
               <div class="bb-sec-actions">
-                <div class="bb-wf-add-wrap" @click.stop>
-                  <button
-                    type="button"
-                    class="bb-mini-btn bb-wf-add-trigger"
-                    @click="
-                      wfStepMenuId = '';
-                      wfAddStepMenuOpen = !wfAddStepMenuOpen;
-                    "
-                  >
-                    <Plus :size="11" />
-                    <span>添加步骤</span>
-                  </button>
-                  <Transition name="bb-pop-tr">
-                    <div v-if="wfAddStepMenuOpen" class="bb-wf-popover bb-wf-add-pop">
-                      <template v-for="(cat, ci) in WORKFLOW_CATEGORIES" :key="cat">
-                        <div v-if="ci > 0" class="bb-daily-sep" />
-                        <div class="bb-wf-pop-sec">{{ cat }}</div>
-                        <button
-                          v-for="meta in WORKFLOW_STEP_METAS.filter((m) => m.category === cat)"
-                          :key="meta.kind"
-                          type="button"
-                          class="bb-wf-pop-item"
-                          :class="{ danger: meta.danger }"
-                          @click="addWorkflowStepDemo(meta.kind)"
-                        >
-                          {{ meta.label }}
-                        </button>
-                      </template>
-                    </div>
-                  </Transition>
-                </div>
-                <button
-                  type="button"
-                  class="bb-mini-btn primary"
-                  @click="runWorkflowDemo(activeWorkflow)"
+                <span
+                  v-if="isWorkflowLocked(activeWorkflow.id)"
+                  class="bb-wf-lock-badge"
+                  title="该任务流正在执行中，已锁定禁止编辑；可切换到其他任务流继续编排"
                 >
-                  执行任务流
-                </button>
+                  <Lock :size="11" />
+                  <span>执行中已锁定</span>
+                </span>
+                <template v-else>
+                  <div class="bb-wf-add-wrap" @click.stop>
+                    <button
+                      type="button"
+                      class="bb-mini-btn bb-wf-add-trigger"
+                      @click="
+                        wfStepMenuId = '';
+                        wfAddStepMenuOpen = !wfAddStepMenuOpen;
+                      "
+                    >
+                      <Plus :size="11" />
+                      <span>添加步骤</span>
+                    </button>
+                    <Transition name="bb-pop-tr">
+                      <div v-if="wfAddStepMenuOpen" class="bb-wf-popover bb-wf-add-pop">
+                        <template v-for="(cat, ci) in WORKFLOW_CATEGORIES" :key="cat">
+                          <div v-if="ci > 0" class="bb-daily-sep" />
+                          <div class="bb-wf-pop-sec">{{ cat }}</div>
+                          <button
+                            v-for="meta in WORKFLOW_STEP_METAS.filter((m) => m.category === cat)"
+                            :key="meta.kind"
+                            type="button"
+                            class="bb-wf-pop-item"
+                            :class="{ danger: meta.danger }"
+                            @click="addWorkflowStepDemo(meta.kind)"
+                          >
+                            {{ meta.label }}
+                          </button>
+                        </template>
+                      </div>
+                    </Transition>
+                  </div>
+                  <button
+                    v-if="!isRunning"
+                    type="button"
+                    class="bb-mini-btn primary"
+                    @click="runWorkflowDemo(activeWorkflow)"
+                  >
+                    执行任务流
+                  </button>
+                </template>
               </div>
             </div>
 
@@ -2589,7 +2663,7 @@ function checkUpdateDemo() {
                     wfDragOverIdx === idx &&
                     wfDragFromIdx < idx,
                 }"
-                draggable="true"
+                :draggable="!isWorkflowLocked(activeWorkflow.id)"
                 @dragstart="onStepDragStart(step, idx, $event)"
                 @dragover="onStepDragOver(idx, $event)"
                 @drop.prevent="onStepDrop(idx)"
@@ -2598,7 +2672,11 @@ function checkUpdateDemo() {
                 <div class="bb-wf-step-row">
                   <div
                     class="bb-wf-step-left"
-                    @click="expandedStepId = expandedStepId === step.id ? '' : step.id"
+                    @click="
+                      if (!isWorkflowLocked(activeWorkflow.id)) {
+                        expandedStepId = expandedStepId === step.id ? '' : step.id;
+                      }
+                    "
                   >
                     <span class="bb-wf-grip" title="拖拽排序" aria-hidden="true">
                       <i /><i /><i /><i /><i /><i />
@@ -2634,7 +2712,7 @@ function checkUpdateDemo() {
                     </div>
                   </div>
 
-                  <div class="bb-wf-step-right" @click.stop>
+                  <div v-if="!isWorkflowLocked(activeWorkflow.id)" class="bb-wf-step-right" @click.stop>
                     <label class="bb-led-label">
                       <input v-model="step.enabled" type="checkbox" class="sr-only" />
                       <span class="bb-switch sm" :class="{ on: step.enabled }" />
@@ -2654,6 +2732,7 @@ function checkUpdateDemo() {
                       <Transition name="bb-pop-tr">
                         <div v-if="wfStepMenuId === step.id" class="bb-wf-popover w-132">
                           <button
+                            v-if="!isRunning"
                             type="button"
                             class="bb-wf-pop-item with-ico"
                             @click="runSingleStepDemo(activeWorkflow, step)"
@@ -2690,7 +2769,10 @@ function checkUpdateDemo() {
                 </div>
 
                 <!-- 展开的内联参数配置托盘（1:1 对齐 workflowStepEditor） -->
-                <div v-if="expandedStepId === step.id" class="bb-wf-editor">
+                <div
+                  v-if="!isWorkflowLocked(activeWorkflow.id) && expandedStepId === step.id"
+                  class="bb-wf-editor"
+                >
                   <template v-if="step.kind === 'battle' || step.kind === 'auto_form'">
                     <div class="bb-wf-ed-row">
                       <span class="bb-wf-ed-label">刷本方案</span>
@@ -2979,9 +3061,12 @@ function checkUpdateDemo() {
                   <span class="bb-mode-title">
                     <span class="bb-radio-dot" :class="{ checked: deviceMode === m.key }" />
                     <span>{{ m.name }}</span>
-                  </span>
-                  <span class="bb-pill-badge" :class="m.restart ? 'tone-live' : 'tone-gold'">
-                    {{ m.restart ? '可重启' : '不可重启' }}
+                    <span
+                      v-if="deviceConnected && connectedDeviceMode === m.key"
+                      class="bb-pill-badge tone-live"
+                    >
+                      已连接
+                    </span>
                   </span>
                 </div>
                 <div class="bb-mode-summary">{{ m.summary }}</div>
@@ -2989,22 +3074,11 @@ function checkUpdateDemo() {
             </div>
           </aside>
 
-          <div class="bb-dev-right">
+          <div class="bb-dev-right" @click="deviceActionMenuOpen = false">
             <div class="bb-dev-main">
               <div class="bb-sec-heading">
                 <span>{{ currentDeviceMode.name }}</span>
                 <div class="bb-sec-actions">
-                  <button
-                    v-if="canLaunchGame"
-                    type="button"
-                    class="bb-mini-btn strong"
-                    @click="launchGameDemo"
-                  >
-                    启动游戏
-                  </button>
-                  <button type="button" class="bb-mini-btn" @click="probeDevice(false)">
-                    检测连接
-                  </button>
                   <button
                     v-if="deviceConnected && connectedDeviceMode === deviceMode"
                     type="button"
@@ -3016,14 +3090,61 @@ function checkUpdateDemo() {
                   >
                     断开连接
                   </button>
-                  <button
-                    v-else
-                    type="button"
-                    class="bb-mini-btn primary"
-                    @click="probeDevice(true)"
-                  >
-                    连接
-                  </button>
+                  <div v-else class="bb-dev-split-wrap" @click.stop>
+                    <div class="bb-dev-split">
+                      <button
+                        type="button"
+                        class="bb-dev-split-main"
+                        @click="onDevicePrimaryAction"
+                      >
+                        {{ devicePrimaryBtnLabel }}
+                      </button>
+                      <button
+                        type="button"
+                        class="bb-dev-split-drop"
+                        aria-label="展开设备连接操作菜单"
+                        @click="deviceActionMenuOpen = !deviceActionMenuOpen"
+                      >
+                        <ChevronDown :size="11" :class="{ rotated: deviceActionMenuOpen }" />
+                      </button>
+                    </div>
+                    <Transition name="bb-pop-tr">
+                      <div v-if="deviceActionMenuOpen" class="bb-wf-popover bb-dev-menu">
+                        <template v-if="canLaunchEmulator && !currentEmuRunning">
+                          <button type="button" class="bb-wf-pop-item" @click="probeDevice(true)">
+                            直接连接
+                          </button>
+                          <div class="bb-daily-sep" />
+                          <button type="button" class="bb-wf-pop-item" @click="probeDevice(false)">
+                            检测连接
+                          </button>
+                        </template>
+                        <template v-else-if="canLaunchEmulator && currentEmuRunning">
+                          <button type="button" class="bb-wf-pop-item" @click="probeDevice(false)">
+                            检测连接
+                          </button>
+                          <div class="bb-daily-sep" />
+                          <button type="button" class="bb-wf-pop-item" @click="launchGameDemo">
+                            启动游戏并连接
+                          </button>
+                        </template>
+                        <template v-else-if="deviceMode === 'adb'">
+                          <button type="button" class="bb-wf-pop-item" @click="probeDevice(false)">
+                            检测连接
+                          </button>
+                          <div class="bb-daily-sep" />
+                          <button type="button" class="bb-wf-pop-item" @click="launchGameDemo">
+                            打开游戏并连接
+                          </button>
+                        </template>
+                        <template v-else>
+                          <button type="button" class="bb-wf-pop-item" @click="probeDevice(false)">
+                            检测连接
+                          </button>
+                        </template>
+                      </div>
+                    </Transition>
+                  </div>
                 </div>
               </div>
 
@@ -3093,7 +3214,7 @@ function checkUpdateDemo() {
                   <input v-model="gamePackage" type="text" class="bb-input w-200" />
                 </div>
                 <div class="bb-field-row">
-                  <span class="bb-field-label muted">高速接口与重启</span>
+                  <span class="bb-field-label muted">高速接口与管理</span>
                   <span class="bb-readonly-pill">nemu_* IPC + MuMuManager</span>
                 </div>
               </template>
@@ -3115,16 +3236,8 @@ function checkUpdateDemo() {
             </div>
 
             <div class="bb-dev-bot">
-              <span class="bb-dev-bot-l">
-                <ShieldCheck v-if="currentDeviceMode.restart" :size="15" />
-                <ShieldAlert v-else :size="15" />
-                <span>
-                  {{ currentDeviceMode.restart ? '支持重启游戏' : '不支持重启游戏 · 仅报警留证' }}
-                </span>
-              </span>
-              <span class="bb-pill-badge" :class="deviceConnected ? 'tone-live' : ''">
-                {{ deviceConnected ? `当前活跃：${activeConnectedMode.name}` : '不切换通道' }}
-              </span>
+              <span />
+              <span class="bb-foot-ver">{{ props.latestVersion }}</span>
             </div>
           </div>
         </div>
@@ -3442,12 +3555,12 @@ function checkUpdateDemo() {
 
             <div class="bb-field-row">
               <span class="bb-field-label with-ico">
-                <img :src="spellWatermark" alt="" aria-hidden="true" class="bb-set-spell-ico" />
-                <span>战败时使用令咒复活</span>
+                <span>从者满时自动变还经验值卡</span>
+                <span v-if="autoBurnExp" class="bb-pill-badge tone-brand">★1–★4</span>
               </span>
               <label class="bb-led-label">
-                <input v-model="spellRevive" type="checkbox" class="sr-only" />
-                <span class="bb-switch sm" :class="{ on: spellRevive }" />
+                <input v-model="autoBurnExp" type="checkbox" class="sr-only" />
+                <span class="bb-switch sm" :class="{ on: autoBurnExp }" />
               </label>
             </div>
 
@@ -3557,13 +3670,6 @@ function checkUpdateDemo() {
                     <Plus :size="11" />
                   </button>
                 </div>
-              </div>
-              <div class="bb-field-row">
-                <span class="bb-field-label">卡死时允许自动重启游戏</span>
-                <label class="bb-led-label">
-                  <input v-model="stuckRestart" type="checkbox" class="sr-only" />
-                  <span class="bb-switch sm" :class="{ on: stuckRestart }" />
-                </label>
               </div>
               <div class="bb-field-row">
                 <span class="bb-field-label">卡死判定超时（秒）</span>
